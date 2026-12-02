@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { manifestLesen, manifestText, planen, prBeschreibung } from "./verteilung.ts";
+import { fehlendInAgentsMd, manifestLesen, manifestText, planen, prBeschreibung } from "./verteilung.ts";
 
 describe("planen", () => {
   it("ersetzt die Skills der Werkbank und lässt eigene des Projekts stehen", () => {
@@ -33,5 +33,18 @@ describe("prBeschreibung", () => {
     expect(text).toContain("werkbank@0123456");
     expect(text).toContain("Entfernt (nicht mehr in der Werkbank): `alt`");
     expect(text).toContain("eigenen Skill mit demselben Namen hat: `release`");
+  });
+});
+
+describe("fehlendInAgentsMd", () => {
+  it("nennt Skills, die AGENTS.md des Projekts nicht in Backticks nennt", () => {
+    expect(fehlendInAgentsMd("Skills: `beitrag`, tdd-review", ["beitrag", "tdd-review"])).toEqual(["tdd-review"]);
+    expect(fehlendInAgentsMd(null, ["beitrag"])).toEqual([]);
+  });
+
+  it("bittet in der Beschreibung, sie in AGENTS.md nachzutragen", () => {
+    const plan = { ersetzen: ["sicherheit-pruefen"], entfernen: [], konflikte: [] };
+    expect(prBeschreibung("0123456789abcdef", plan, ["sicherheit-pruefen"])).toContain("AGENTS.md nennt noch nicht: `sicherheit-pruefen`");
+    expect(prBeschreibung("0123456789abcdef", plan)).not.toContain("AGENTS.md");
   });
 });

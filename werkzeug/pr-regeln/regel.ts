@@ -156,6 +156,32 @@ export function heikelHint(files: string[], k: Konfiguration): Report[] {
   ];
 }
 
+/** Dateien, die immer die Sicherheitsprüfung brauchen: Workflows und eigene Actions, Container und Compose */
+const SICHERHEIT = /^\.github\/(workflows|actions)\/|(^|\/)(Dockerfile[^/]*|[^/]+\.Dockerfile|(docker-)?compose[^/]*\.ya?ml)$/;
+
+/**
+ * Hinweis auf `sicherheit-pruefen` (docs/mitwirken.md, Review), wo die Pfade es sicher entscheiden: Workflows,
+ * Container, heikle Pfade, neue Pakete. Ob Code Eingänge, Rechte oder Geheimnisse berührt, entscheidet weiter der
+ * Agent in `tdd-review`, Schritt 0. Bots (Renovate) bringen nur Updates und bekommen keinen Hinweis.
+ */
+export function sicherheitHint(pr: { user: { login: string; type?: string } }, files: string[], neuePakete: string[], k: Konfiguration): Report[] {
+  if (isBot(pr.user)) return [];
+  const gruende = [
+    ...files.filter((file) => SICHERHEIT.test(file)),
+    ...heikleDateien(files, k),
+    ...[...new Set(neuePakete)].map((name) => `neues Paket ${name}`),
+  ];
+  const einzeln = [...new Set(gruende)];
+  if (einzeln.length === 0) return [];
+  const beispiele = einzeln.slice(0, 3).join(", ") + (einzeln.length > 3 ? ` und ${einzeln.length - 3} weitere` : "");
+  return [
+    {
+      level: "warning",
+      message: `Sicherheitsrelevant (${beispiele}): parallel zu \`tdd-review\` prüft ein frischer Agent mit \`sicherheit-pruefen\` (docs/mitwirken.md, Review).`,
+    },
+  ];
+}
+
 /**
  * Wachstum, ab dem ein Hinweis kommt: Kleinere Änderungen an alten Dateien sind die Regel (in Haben hätte der Hinweis
  * ohne Schwelle bei 50 von 100 Pull Requests angeschlagen) und würden ihn überhören lassen.

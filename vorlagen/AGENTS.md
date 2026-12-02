@@ -42,7 +42,7 @@ Aus diesem Projekt: `checks` (alle Prüfungen) <und weitere>.
 - Prüfungen grün vor jedem Push (Skill `checks`), übersprungene Tests nennen; danach die CI prüfen.
 - Die Beschreibung des Pull Requests wird die Squash-Nachricht: bei jedem Push nachziehen, der etwas daran ändert.
 - Vor dem Merge ein unabhängiges Review durch einen eigenen Agenten: `tdd-review` für Code, `doku-pruefen` für Markdown,
-  `sicherheit-pruefen` dazu, wenn der Code Eingänge, Rechte, Geheimnisse, Abhängigkeiten oder Workflows berührt.
+  `sicherheit-pruefen` dazu, wenn der Code Eingänge, Rechte, Geheimnisse, neue Abhängigkeiten oder Workflows berührt.
 
 ## Arbeitsweise
 

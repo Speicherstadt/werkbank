@@ -19,6 +19,7 @@ import {
   isBot,
   type Report,
   reviewHint,
+  sicherheitHint,
 } from "./regel.ts";
 
 /*
@@ -136,6 +137,12 @@ const reports: Report[] = [
   ...functionLengthHints(functionChanges, k),
   ...reviewHint(pr, files),
   ...heikelHint(files, k),
+  ...sicherheitHint(
+    pr,
+    files,
+    neuePakete.map(({ name }) => name),
+    k,
+  ),
   ...abhaengigkeitHinweise(neuePakete, pr.body, isBot(pr.user) || pr.title === null, k),
 ];
 
