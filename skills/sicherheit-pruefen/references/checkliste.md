@@ -74,3 +74,48 @@ Angriffstest aus Schritt 3. Nur die Abschnitte lesen, die das Ziel berührt.
 - Ähnlich klingende Namen bekannter Pakete und frisch angelegte Pakete mit wenigen Nutzern sind verdächtig.
 - Dockerfile: kein Geheimnis im Image oder in Build-Argumenten, Basis-Image mit fester Version, Prozess nicht als
   root, wo es ohne geht.
+
+## Fachlogik
+
+Oft die folgenreichste Art, weil kein Framework davor schützt. Die Regeln des Fachs aus docs/ und den Quellen des
+Projekts nehmen, nicht aus dem Code.
+
+- Was passiert mit negativen Beträgen, null, sehr großen Zahlen, Rundung und Nachkommastellen, fremder Währung?
+- Lässt sich ein Schritt eines Ablaufs überspringen oder wiederholen (Status direkt auf „bezahlt“ setzen, einen
+  festgeschriebenen oder exportierten Datensatz nachträglich ändern, ein Storno stornieren)?
+- Gelten Grenzen (Kontingent, Rabatt, Rolle, Frist) auch über eine zweite Schnittstelle, den Import oder die API?
+- Was der Server berechnet, wird nicht vom Client übernommen (Preis, Summe, Steuersatz, Datum).
+
+## Gleichzeitigkeit
+
+- Kann dieselbe Aktion zweimal gleichzeitig laufen und doppelt wirken (zwei Zahlungen, zwei Nummern, doppelte
+  Gutschrift)? Prüfen und Schreiben gehören in eine Transaktion, eine Sperre oder eine Bedingung in der Datenbank
+  (eindeutiger Index, `WHERE status = …`).
+- Wird geprüft und später erst genutzt, kann sich der Zustand dazwischen ändern (Datei, Recht, Kontostand).
+- Angriffstest: dieselbe Anfrage mehrfach parallel senden (`Promise.all`) und das Ergebnis einmal erwarten.
+
+## Browser und Sitzung
+
+- **CSRF:** Ändernde Anfragen nur mit Schutz (Token, `SameSite`-Cookie und Prüfung von `Origin`); kein Ändern über
+  `GET`.
+- **Cookies** der Sitzung mit `HttpOnly`, `Secure`, `SameSite`; Sitzungs-ID nach der Anmeldung neu.
+- **Einbetten und Skripte:** Darf eine fremde Seite die App im Frame laden, wo Klicks etwas ändern? Erlaubt die
+  Content Security Policy eingeschleuste Skripte?
+
+## Verfügbarkeit
+
+- Reguläre Ausdrücke auf Eingaben ohne verschachtelte Wiederholungen (`(a+)+`), die bei langen Eingaben
+  exponentiell rechnen; Länge vorher begrenzen.
+- Teure Vorgänge (Export, PDF, Suche, Hashen von Passwörtern, Abruf fremder URLs) mit Grenzen für Größe, Anzahl und
+  Zeit, wo ein Fremder sie auslösen kann.
+- Nur melden, wenn ein einzelner Fremder mit wenig Aufwand den Dienst für andere lahmlegt.
+
+## KI-Funktionen der App
+
+- Text, den ein Fremder bestimmt (Beleg, E-Mail, Upload, Webseite), ist für ein Sprachmodell eine Anweisung wie jede
+  andere. Darf das Modell danach Werkzeuge nutzen, Daten anderer lesen, Mails senden oder buchen, kann der Fremde es
+  steuern.
+- Rechte des Modells so knapp wie die des Nutzers, für den es läuft; folgenreiche Aktionen nur nach Bestätigung.
+- Antworten des Modells wie Eingaben von außen behandeln: escapen, nicht als Code, SQL oder Pfad nutzen.
+- Angriffstest: eine präparierte Eingabe mit eingebetteter Anweisung durch die Funktion schicken (Modell im Test
+  durch eines ersetzen, das der Anweisung folgt) und prüfen, dass der Schaden ausbleibt.

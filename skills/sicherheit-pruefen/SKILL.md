@@ -10,7 +10,7 @@ Ein unabhängiger Prüfer sucht Lücken, die ein Angreifer ausnutzen kann, und m
 ## 0. Wann und wer?
 
 - **Pull Request:** Läuft parallel zu `tdd-review`, wenn der Diff eines davon berührt: Pfade aus `heikel` in .github/werkbank.json; Anmeldung, Sitzungen, Rollen oder Rechte; Daten von außen (HTTP-Endpunkte, Formulare, Uploads, Webhooks, Importe, Kommandozeile); Dateipfade, SQL, Shell, Templates oder HTML aus solchen Daten; Geheimnisse, Tokens, Kryptografie; neue Abhängigkeiten (eine Versionserhöhung allein nicht, außer einer neuen Hauptversion eines Pakets für Anmeldung, Krypto oder Parsen); `.github/workflows/`, Dockerfiles, Deployment. Für Workflows, Container, heikle Pfade und neue Pakete weist die Prüfung „PR-Regeln“ selbst darauf hin; den Rest entscheidet der Prüfer aus dem Diff. Berührt er nichts davon, entfällt dieser Skill; das im Abschlusskommentar von `tdd-review` in einem Satz vermerken.
-- **Audit:** Auf ausdrücklichen Wunsch für das ganze Projekt oder einen Bereich. Statt des Diffs ist der Bereich das Ziel; Befunde werden ein Bericht an die Person, Issues und Fixes nur nach ihrer Freigabe.
+- **Audit:** Auf ausdrücklichen Wunsch für das ganze Projekt oder einen Bereich. Ablauf, Aufteilung und Bericht stehen in [references/audit.md](references/audit.md); die Schritte 1 bis 4 gelten je Teil. Issues und Fixes nur nach Freigabe der Person.
 - **Unabhängig:** wie `tdd-review`, Schritt 0. Hat diese Session am Code mitgeschrieben, einen frischen Agenten oder Subagenten mit diesem Skill, Repo, PR-Nummer und Branch starten, ohne eigene Einschätzung. Er arbeitet in eigenem Worktree und eigener Testumgebung.
 
 ## 1. Angriffsfläche verstehen
@@ -34,6 +34,17 @@ Vor der Suche kurz festhalten, nur für das Ziel:
 
 - Je Verdacht ein Test, der den Angriff so ausführt, wie ein Angreifer es könnte, und das sichere Verhalten erwartet: Anfrage ohne oder mit fremder Sitzung wird abgelehnt, `../` bleibt im erlaubten Ordner, die Eingabe landet als Text und nicht als Code, das Geheimnis taucht in keiner Antwort und keinem Log auf.
 - Ebene wie in `tdd-review`, Schritt 2: am liebsten Integrationstest gegen die echte Schnittstelle, Unit-Test nur, wenn die Lücke in reiner Logik liegt.
+- Der Test beschreibt den Angriff und das sichere Ergebnis, nicht die Umsetzung des Schutzes. Etwa so (Hilfsfunktionen nach den Tests des Projekts):
+
+  ```ts
+  it("liefert die Rechnung eines anderen Mandanten nicht aus", async () => {
+    const opfer = await mandantMitRechnung();
+    const angreifer = await anmelden(await neuerMandant());
+    const antwort = await angreifer.get(`/api/rechnungen/${opfer.rechnungId}`);
+    expect(antwort.status).toBe(404);
+    expect(await antwort.text()).not.toContain(opfer.kundenname);
+  });
+  ```
 - **Nur ein Test, der auf dem geprüften Stand rot ist, ist ein Befund.** Bleibt er grün, ist der Verdacht widerlegt.
 - Lässt sich ein Verdacht nicht automatisch testen (Workflow-Datei, Konfiguration der Infrastruktur), braucht er stattdessen den konkreten Angriffsweg Schritt für Schritt mit Datei und Zeile und, wo möglich, ein Beleg aus der Doku des Werkzeugs. Solche Befunde werden als **ohne Test belegt** gekennzeichnet.
 - Nie gegen fremde oder produktive Systeme testen, nur gegen die eigene Testumgebung.
