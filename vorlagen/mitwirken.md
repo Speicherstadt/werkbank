@@ -66,7 +66,7 @@ Der Workflow „PR-Regeln“ aus der Werkbank prüft jeden Pull Request, auch En
 | Code ohne Änderung in `docs/`, `fix`-Commit ohne Test | Hinweis |
 | Funktion über der Grenze neu oder gewachsen, alte große Datei wächst deutlich, Doku-Seite zu lang | Hinweis |
 | Fachlich heikle Pfade (`heikel`): Merge erst nach „OK“ des Maintainers | Hinweis |
-| Sicherheitsrelevante Pfade (`sicherheit`), Workflows, Container, neue Pakete: Sicherheitsprüfung parallel zum Review | Hinweis |
+| Sicherheitsrelevante Pfade (`sicherheit`, ohne diese Einstellung `heikel`), Workflows, Container, neue Pakete: Sicherheitsprüfung parallel zum Review | Hinweis |
 | Pull Request von außen: Selbstprüfung und unabhängiges Review mitbringen | Hinweis |
 | Projekt: <eigene Prüfungen in der CI> | |
 
@@ -95,7 +95,7 @@ Bevor ein Pull Request ins [Review](#review) geht, egal von wem, beantwortet jem
 
 ## Review { #review }
 
-Jeder Pull Request mit Code bekommt vor dem Merge ein unabhängiges **TDD-Review** (Skill `tdd-review`), jeder mit Markdown eine **Doku-Prüfung** (Skill `doku-pruefen`); bei beidem laufen beide nebeneinander. Berührt der Code Eingänge von außen, Rechte, Geheimnisse, neue Abhängigkeiten, Workflows oder Pfade aus `sicherheit` in `.github/werkbank.json`, prüft parallel ein weiterer Agent die **Sicherheit** (Skill `sicherheit-pruefen`); auch dort ist nur ein Angriffstest, der fehlschlägt, ein Befund.
+Jeder Pull Request mit Code bekommt vor dem Merge ein unabhängiges **TDD-Review** (Skill `tdd-review`), jeder mit Markdown eine **Doku-Prüfung** (Skill `doku-pruefen`); bei beidem laufen beide nebeneinander. Berührt der Code Eingänge von außen, Rechte, Geheimnisse, neue Abhängigkeiten, Workflows oder Pfade aus `sicherheit` in `.github/werkbank.json` (ohne diese Einstellung `heikel`; fachlich heikel heißt nicht von selbst sicherheitsrelevant), prüft parallel ein weiterer Agent die **Sicherheit** (Skill `sicherheit-pruefen`); auch dort ist nur ein Angriffstest, der fehlschlägt, ein Befund.
 
 1. **Unabhängig:** Wer den Code geschrieben hat, reviewt ihn nicht. Ein Agent, der mitgeschrieben hat, startet einen neuen ohne diesen Verlauf.
 2. **Nur mit rotem Test:** Nur ein Test, der auf dem Stand des Pull Requests fehlschlägt, ist ein Befund. Stil und Namen sind keiner.
