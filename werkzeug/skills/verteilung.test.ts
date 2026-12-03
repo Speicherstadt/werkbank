@@ -1,5 +1,6 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { fehlendInAgentsMd, manifestLesen, manifestText, planen, prBeschreibung } from "./verteilung.ts";
+import { agentsMdErgaenzen, erklaerungen, fehlendInAgentsMd, manifestLesen, manifestText, planen, prBeschreibung } from "./verteilung.ts";
 
 describe("planen", () => {
   it("ersetzt die Skills der Werkbank und lässt eigene des Projekts stehen", () => {
@@ -42,9 +43,49 @@ describe("fehlendInAgentsMd", () => {
     expect(fehlendInAgentsMd(null, ["beitrag"])).toEqual([]);
   });
 
-  it("bittet in der Beschreibung, sie in AGENTS.md nachzutragen", () => {
+  it("nennt in der Beschreibung, was in AGENTS.md ergänzt wurde", () => {
     const plan = { ersetzen: ["sicherheit-pruefen"], entfernen: [], konflikte: [] };
-    expect(prBeschreibung("0123456789abcdef", plan, ["sicherheit-pruefen"])).toContain("AGENTS.md nennt noch nicht: `sicherheit-pruefen`");
+    expect(prBeschreibung("0123456789abcdef", plan, ["sicherheit-pruefen"])).toContain("In AGENTS.md ergänzt: `sicherheit-pruefen`");
     expect(prBeschreibung("0123456789abcdef", plan)).not.toContain("AGENTS.md");
+  });
+});
+
+describe("agentsMdErgaenzen", () => {
+  const texte = { "sicherheit-pruefen": "Lücken mit Angriffstest belegen", neu: "etwas Neues" };
+  const projekt = `# Hinweise
+
+## Skills
+
+Die Schritte stehen in .agents/skills. Aus der Werkbank (gleich in allen Projekten): \`beitrag\` (Branch und Pull
+Request) und \`vorhaben-klaeren\` (Plan durchfragen).
+Aus diesem Projekt: \`checks\` (alle Prüfungen).
+
+## Nie
+`;
+
+  it("liest die Erklärungen aus der Vorlage, auch über Zeilenumbrüche", () => {
+    expect(erklaerungen("`beitrag` (Branch,\nCommits), `release` und `tdd-review` (Review)")).toEqual({ beitrag: "Branch, Commits", "tdd-review": "Review" });
+  });
+
+  it("hängt fehlende Skills an den Satz der Werkbank, vor dessen Punkt", () => {
+    const neu = agentsMdErgaenzen(projekt, ["sicherheit-pruefen", "ohne-text"], texte);
+    expect(neu).toContain("(Plan durchfragen),\n`sicherheit-pruefen` (Lücken mit Angriffstest belegen),\n`ohne-text`.\nAus diesem Projekt: `checks`");
+    expect(fehlendInAgentsMd(neu, ["sicherheit-pruefen", "ohne-text", "beitrag"])).toEqual([]);
+  });
+
+  it("legt ohne den Satz eine Zeile unter ## Skills an, ohne Abschnitt einen neuen", () => {
+    expect(agentsMdErgaenzen("# A\n\n## Skills\n\nEigene.\n", ["neu"], texte)).toBe(
+      "# A\n\n## Skills\n\nWeitere aus der Werkbank: `neu` (etwas Neues).\n\nEigene.\n",
+    );
+    expect(agentsMdErgaenzen("# A\n", ["neu"], texte)).toBe("# A\n\n## Skills\n\nWeitere aus der Werkbank: `neu` (etwas Neues).\n");
+  });
+
+  it("lässt AGENTS.md unverändert, wenn nichts fehlt", () => {
+    expect(agentsMdErgaenzen(projekt, [], texte)).toBe(projekt);
+  });
+
+  it("findet die Erklärung von sicherheit-pruefen in der echten Vorlage", () => {
+    const vorlage = readFileSync(new URL("../../vorlagen/AGENTS.md", import.meta.url), "utf8");
+    expect(erklaerungen(vorlage)["sicherheit-pruefen"]).toContain("Angriffstest");
   });
 });

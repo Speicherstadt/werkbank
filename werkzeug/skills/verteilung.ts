@@ -40,11 +40,39 @@ export function manifestText(skills: string[]): string {
 
 /**
  * Skills, die AGENTS.md des Projekts nicht nennt: Die Skill-Prüfung in „PR-Regeln“ verlangt jeden (pruefeAgentsMd),
- * der Pull Request des Syncs bliebe sonst rot. Den Satz in AGENTS.md formuliert jedes Projekt selbst, deshalb nur ein
- * Hinweis statt einer Änderung. Ohne AGENTS.md meldet die Prüfung das schon selbst.
+ * der Pull Request des Syncs bliebe sonst rot. Ohne AGENTS.md meldet die Prüfung das schon selbst.
  */
 export function fehlendInAgentsMd(agents: string | null, skills: string[]): string[] {
   return agents === null ? [] : skills.filter((name) => !agents.includes(`\`${name}\``));
+}
+
+/** Kurze Erklärung je Skill aus vorlagen/AGENTS.md der Werkbank, wie `name` (Erklärung); ohne Klammer keine */
+export function erklaerungen(vorlage: string): Record<string, string> {
+  return Object.fromEntries([...vorlage.matchAll(/`([\w-]+)` \(([^)]*)\)/g)].map(([, name, text]) => [name, text.replace(/\s+/g, " ").trim()]));
+}
+
+/**
+ * Trägt fehlende Skills in AGENTS.md des Projekts ein, damit der Pull Request des Syncs nicht an der Skill-Prüfung
+ * scheitert. Nach der Vorlage endet die Liste der Werkbank mit dem Satz, der mit „Aus der Werkbank“ beginnt; die
+ * Skills kommen vor dessen Punkt. Fehlt der Satz, kommt eine eigene Zeile unter „## Skills“, sonst ans Ende.
+ * Wie es danach klingt, prüft ein Mensch im Pull Request.
+ */
+export function agentsMdErgaenzen(agents: string, fehlend: string[], texte: Record<string, string>): string {
+  if (fehlend.length === 0) return agents;
+  const liste = fehlend.map((name) => (texte[name] ? `\`${name}\` (${texte[name]})` : `\`${name}\``)).join(",\n");
+  const start = agents.indexOf("Aus der Werkbank");
+  const ende = start < 0 ? -1 : agents.slice(start).search(/\.(\s|$)/);
+  if (ende >= 0) {
+    const punkt = start + ende;
+    return `${agents.slice(0, punkt)},\n${liste}${agents.slice(punkt)}`;
+  }
+  const zeile = `Weitere aus der Werkbank: ${liste}.`;
+  const skills = /^## Skills[^\n]*\n/m.exec(agents);
+  if (skills) {
+    const nach = skills.index + skills[0].length;
+    return `${agents.slice(0, nach)}\n${zeile}\n${agents.slice(nach)}`;
+  }
+  return `${agents.trimEnd()}\n\n## Skills\n\n${zeile}\n`;
 }
 
 export function prBeschreibung(werkbankSha: string, plan: Plan, fehlend: string[] = []): string {
@@ -62,7 +90,7 @@ export function prBeschreibung(werkbankSha: string, plan: Plan, fehlend: string[
   if (fehlend.length > 0)
     zeilen.push(
       "",
-      `AGENTS.md nennt noch nicht: ${fehlend.map((name) => `\`${name}\``).join(", ")}. Bitte dort in der Liste der Skills aus der Werkbank mit einer kurzen Erklärung ergänzen (Vorlage: vorlagen/AGENTS.md der Werkbank), sonst bleibt die Skill-Prüfung rot.`,
+      `In AGENTS.md ergänzt: ${fehlend.map((name) => `\`${name}\``).join(", ")}, mit der Erklärung aus vorlagen/AGENTS.md der Werkbank. Ohne den Eintrag bliebe die Skill-Prüfung rot; die Formulierung bitte prüfen und bei Bedarf in diesem Pull Request anpassen.`,
     );
   zeilen.push("", "Änderungen an diesen Skills gehören in die Werkbank, nicht hierher: Der nächste Sync überschreibt sie.");
   return zeilen.join("\n");
