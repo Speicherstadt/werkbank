@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { MANIFEST, manifestLesen, manifestText, planen, prBeschreibung } from "./verteilung.ts";
+import { fehlendInAgentsMd, MANIFEST, manifestLesen, manifestText, planen, prBeschreibung } from "./verteilung.ts";
 
 /*
  * Bringt die Skills aus skills/ per Pull Request in jedes Projekt aus verteilung.json, nach .agents/skills/
@@ -76,7 +76,9 @@ for (const repo of repos) {
     git("push", "--force", "--quiet", "origin", `HEAD:refs/heads/${BRANCH}`);
     const [owner] = repo.split("/");
     const offen = await github<{ number: number }[]>(`/repos/${repo}/pulls?state=open&head=${owner}:${BRANCH}`);
-    const body = prBeschreibung(sha, plan);
+    const agentsPfad = join(arbeit, "AGENTS.md");
+    const fehlend = fehlendInAgentsMd(existsSync(agentsPfad) ? readFileSync(agentsPfad, "utf8") : null, plan.ersetzen);
+    const body = prBeschreibung(sha, plan, fehlend);
     if (offen.length > 0) {
       await github(`/repos/${repo}/pulls/${offen[0].number}`, { method: "PATCH", body: JSON.stringify({ body }) });
       console.log(`${repo}: Pull Request #${offen[0].number} aktualisiert`);

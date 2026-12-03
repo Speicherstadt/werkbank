@@ -38,7 +38,16 @@ export function manifestText(skills: string[]): string {
   return `${JSON.stringify({ $kommentar: "Skills aus https://github.com/Speicherstadt/werkbank; der Sync ersetzt sie, Änderungen dort machen", skills: [...skills].sort() }, null, 2)}\n`;
 }
 
-export function prBeschreibung(werkbankSha: string, plan: Plan): string {
+/**
+ * Skills, die AGENTS.md des Projekts nicht nennt: Die Skill-Prüfung in „PR-Regeln“ verlangt jeden (pruefeAgentsMd),
+ * der Pull Request des Syncs bliebe sonst rot. Den Satz in AGENTS.md formuliert jedes Projekt selbst, deshalb nur ein
+ * Hinweis statt einer Änderung. Ohne AGENTS.md meldet die Prüfung das schon selbst.
+ */
+export function fehlendInAgentsMd(agents: string | null, skills: string[]): string[] {
+  return agents === null ? [] : skills.filter((name) => !agents.includes(`\`${name}\``));
+}
+
+export function prBeschreibung(werkbankSha: string, plan: Plan, fehlend: string[] = []): string {
   const zeilen = [
     `Übernimmt die Skills aus der Werkbank (Stand Speicherstadt/werkbank@${werkbankSha.slice(0, 7)}).`,
     "",
@@ -49,6 +58,11 @@ export function prBeschreibung(werkbankSha: string, plan: Plan): string {
     zeilen.push(
       "",
       `Nicht übernommen, weil das Projekt einen eigenen Skill mit demselben Namen hat: ${plan.konflikte.map((name) => `\`${name}\``).join(", ")}. Umbenennen oder löschen, dann übernimmt der nächste Sync ihn.`,
+    );
+  if (fehlend.length > 0)
+    zeilen.push(
+      "",
+      `AGENTS.md nennt noch nicht: ${fehlend.map((name) => `\`${name}\``).join(", ")}. Bitte dort in der Liste der Skills aus der Werkbank mit einer kurzen Erklärung ergänzen (Vorlage: vorlagen/AGENTS.md der Werkbank), sonst bleibt die Skill-Prüfung rot.`,
     );
   zeilen.push("", "Änderungen an diesen Skills gehören in die Werkbank, nicht hierher: Der nächste Sync überschreibt sie.");
   return zeilen.join("\n");

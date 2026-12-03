@@ -12,6 +12,7 @@ import {
   hints,
   isBot,
   reviewHint,
+  sicherheitHint,
 } from "./regel.ts";
 
 describe("checkTitle", () => {
@@ -280,5 +281,33 @@ describe("heikelHint", () => {
   it("nennt höchstens drei Dateien", () => {
     const files = ["a", "b", "c", "d", "e"].map((n) => `packages/core/src/${n}.ts`);
     expect(heikelHint(files, HABEN)[0].message).toContain("und 2 weitere");
+  });
+});
+
+describe("sicherheitHint", () => {
+  const mensch = { user: { login: "TheLord83", type: "User" } };
+
+  it("verlangt sicherheit-pruefen bei Workflows, eigenen Actions und Containern", () => {
+    for (const file of [
+      ".github/workflows/ci.yml",
+      ".github/actions/setup/action.yml",
+      "Dockerfile",
+      "apps/web/Dockerfile.prod",
+      "docker/web.Dockerfile",
+      "compose.yaml",
+      "deploy/docker-compose.prod.yml",
+    ]) {
+      expect(sicherheitHint(mensch, [file], [], HABEN).map((r) => r.message)).toEqual([expect.stringContaining("`sicherheit-pruefen`")]);
+    }
+  });
+
+  it("verlangt sie bei heiklen Pfaden und nennt neue Pakete", () => {
+    expect(sicherheitHint(mensch, ["packages/core/src/ust.ts"], [], HABEN)[0].message).toContain("packages/core/src/ust.ts");
+    expect(sicherheitHint(mensch, ["package.json"], ["pg-boss"], HABEN)[0].message).toContain("neues Paket pg-boss");
+  });
+
+  it("schweigt bei gewöhnlichem Code, einem Update der Version und bei Bots", () => {
+    expect(sicherheitHint(mensch, ["apps/web/src/routes/bank.tsx", "package.json", "bun.lock", "docs/docker.md"], [], HABEN)).toEqual([]);
+    expect(sicherheitHint({ user: { login: "renovate[bot]", type: "Bot" } }, [".github/workflows/ci.yml"], ["neu"], HABEN)).toEqual([]);
   });
 });
