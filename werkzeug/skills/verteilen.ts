@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fehlendInAgentsMd, MANIFEST, manifestLesen, manifestText, planen, prBeschreibung } from "./verteilung.ts";
+import { agentsMdErgaenzen, erklaerungen, fehlendInAgentsMd, MANIFEST, manifestLesen, manifestText, planen, prBeschreibung } from "./verteilung.ts";
 
 /*
  * Bringt die Skills aus skills/ per Pull Request in jedes Projekt aus verteilung.json, nach .agents/skills/
@@ -45,6 +45,7 @@ if (!token && !probe) {
 
 const { repos } = JSON.parse(readFileSync(join(werkbank, "verteilung.json"), "utf8")) as { repos: string[] };
 const skills = ordner(join(werkbank, "skills"));
+const texte = erklaerungen(readFileSync(join(werkbank, "vorlagen/AGENTS.md"), "utf8"));
 
 for (const repo of repos) {
   const arbeit = mkdtempSync(join(tmpdir(), "werkbank-skills-"));
@@ -61,8 +62,13 @@ for (const repo of repos) {
     for (const name of [...plan.ersetzen, ...plan.entfernen]) rmSync(join(ziel, name), { recursive: true, force: true });
     for (const name of plan.ersetzen) cpSync(join(werkbank, "skills", name), join(ziel, name), { recursive: true });
     writeFileSync(manifestPfad, manifestText(plan.ersetzen));
+    // Fehlende Skills in AGENTS.md eintragen, sonst scheitert der Pull Request an der Skill-Prüfung
+    const agentsPfad = join(arbeit, "AGENTS.md");
+    const agents = existsSync(agentsPfad) ? readFileSync(agentsPfad, "utf8") : null;
+    const fehlend = fehlendInAgentsMd(agents, plan.ersetzen);
+    if (agents !== null && fehlend.length > 0) writeFileSync(agentsPfad, agentsMdErgaenzen(agents, fehlend, texte));
 
-    git("add", "--all", ".agents/skills");
+    git("add", "--all", ".agents/skills", ...(fehlend.length > 0 ? ["AGENTS.md"] : []));
     if (git("status", "--porcelain").trim() === "") {
       console.log(`${repo}: aktuell`);
       continue;
@@ -76,8 +82,6 @@ for (const repo of repos) {
     git("push", "--force", "--quiet", "origin", `HEAD:refs/heads/${BRANCH}`);
     const [owner] = repo.split("/");
     const offen = await github<{ number: number }[]>(`/repos/${repo}/pulls?state=open&head=${owner}:${BRANCH}`);
-    const agentsPfad = join(arbeit, "AGENTS.md");
-    const fehlend = fehlendInAgentsMd(existsSync(agentsPfad) ? readFileSync(agentsPfad, "utf8") : null, plan.ersetzen);
     const body = prBeschreibung(sha, plan, fehlend);
     if (offen.length > 0) {
       await github(`/repos/${repo}/pulls/${offen[0].number}`, { method: "PATCH", body: JSON.stringify({ body }) });
