@@ -26,10 +26,10 @@ export type Konfiguration = {
   /** Pfade, deren Änderung das OK des Maintainers braucht; leer ohne solche */
   heikel: string[];
   /**
-   * Pfade, deren Änderung die Sicherheitsprüfung braucht (Anmeldung, Rechte, Geheimnisse, Eingänge von außen); null
-   * nimmt `heikel`, wie bisher. Fachlich heikle Pfade sind nicht von selbst sicherheitsrelevant.
+   * Pfade, deren Änderung die Sicherheitsprüfung braucht (Anmeldung, Rechte, Geheimnisse, Eingänge von außen); leer
+   * ohne solche. Fachlich heikle Pfade (`heikel`) sind nicht von selbst sicherheitsrelevant.
    */
-  sicherheit: string[] | null;
+  sicherheit: string[];
   /** Alte große Dateien (checks file-size); null ohne die Liste */
   grosseDateien: string | null;
   /** Dateien, die wachsen dürfen, ohne Hinweis */
@@ -50,7 +50,7 @@ export const STANDARD: Konfiguration = {
   funktionMax: 80,
   erzeugt: ["routeTree\\.gen\\.ts$"],
   heikel: [],
-  sicherheit: null,
+  sicherheit: [],
   grosseDateien: null,
   duerfenWachsen: [],
   dokuWorte: 8000,
@@ -58,10 +58,9 @@ export const STANDARD: Konfiguration = {
 };
 
 const ZAHLEN = ["funktionMax", "dokuWorte"] as const;
-const LISTEN = ["code", "funktionen", "erzeugt", "heikel", "duerfenWachsen", "erzeugteSkills"] as const;
+const LISTEN = ["code", "funktionen", "erzeugt", "heikel", "sicherheit", "duerfenWachsen", "erzeugteSkills"] as const;
 const TEXTE = ["konventionen"] as const;
 const TEXTE_ODER_NULL = ["anleitung", "uebernehmen", "grosseDateien"] as const;
-const LISTEN_ODER_NULL = ["sicherheit"] as const;
 
 /** Prüft die Form und ergänzt die Standards; wirft bei Unbekanntem, damit ein Tippfehler nicht still verpufft */
 export function konfigurationLesen(daten: unknown): Konfiguration {
@@ -73,9 +72,8 @@ export function konfigurationLesen(daten: unknown): Konfiguration {
   for (const feld of ZAHLEN) if (feld in roh && !Number.isInteger(roh[feld])) throw fehler(feld, "ganze Zahl");
   for (const feld of TEXTE) if (feld in roh && typeof roh[feld] !== "string") throw fehler(feld, "Text");
   for (const feld of TEXTE_ODER_NULL) if (feld in roh && roh[feld] !== null && typeof roh[feld] !== "string") throw fehler(feld, "Text oder null");
-  for (const feld of [...LISTEN, ...LISTEN_ODER_NULL]) {
+  for (const feld of LISTEN) {
     if (!(feld in roh)) continue;
-    if (roh[feld] === null && (LISTEN_ODER_NULL as readonly string[]).includes(feld)) continue;
     const liste = roh[feld];
     if (!Array.isArray(liste) || !liste.every((eintrag) => typeof eintrag === "string")) throw fehler(feld, "Liste von Texten");
     for (const muster of liste) new RegExp(muster); // wirft bei einem kaputten Ausdruck

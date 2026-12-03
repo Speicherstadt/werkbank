@@ -301,8 +301,7 @@ describe("sicherheitHint", () => {
     }
   });
 
-  it("verlangt sie bei heiklen Pfaden, solange das Projekt `sicherheit` nicht setzt, und nennt neue Pakete", () => {
-    expect(sicherheitHint(mensch, ["packages/core/src/ust.ts"], [], HABEN)[0].message).toContain("packages/core/src/ust.ts");
+  it("nennt neue Pakete", () => {
     expect(sicherheitHint(mensch, ["package.json"], ["pg-boss"], HABEN)[0].message).toContain("neues Paket pg-boss");
   });
 
@@ -310,7 +309,7 @@ describe("sicherheitHint", () => {
     const k = { ...HABEN, sicherheit: ["^apps/web/src/server/auth/"] };
     expect(sicherheitHint(mensch, ["packages/core/src/ust.ts"], [], k)).toEqual([]);
     expect(sicherheitHint(mensch, ["apps/web/src/server/auth/sitzung.ts"], [], k)[0].message).toContain("auth/sitzung.ts");
-    expect(sicherheitHint(mensch, ["packages/core/src/ust.ts"], [], { ...HABEN, sicherheit: [] })).toEqual([]);
+    expect(sicherheitHint(mensch, ["packages/core/src/ust.ts"], [], HABEN)).toEqual([]);
   });
 
   it("schweigt bei gewöhnlichem Code, einem Update der Version und bei Bots", () => {
