@@ -78,7 +78,7 @@ for (const repo of repos) {
     );
     if (probe) continue;
 
-    git("-c", "user.name=werkbank[bot]", "-c", "user.email=werkbank@users.noreply.github.com", "commit", "--quiet", "-m", TITEL);
+    git("-c", "user.name=werkbank[bot]", "-c", "user.email=werkbank@users.noreply.github.com", "commit", "--quiet", "--signoff", "-m", TITEL);
     git("push", "--force", "--quiet", "origin", `HEAD:refs/heads/${BRANCH}`);
     const [owner] = repo.split("/");
     const offen = await github<{ number: number }[]>(`/repos/${repo}/pulls?state=open&head=${owner}:${BRANCH}`);
