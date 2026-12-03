@@ -4,5 +4,6 @@
   "anleitung": "https://example.app/mitwirken.html#wenn-eine-pruefung-anschlaegt",
   "uebernehmen": "https://example.app/mitwirken.html#etwas-uebernehmen",
   "konventionen": "docs/entwicklung.md, Konventionen",
-  "heikel": []
+  "heikel": [],
+  "sicherheit": []
 }

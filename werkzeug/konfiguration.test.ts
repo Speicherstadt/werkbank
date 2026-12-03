@@ -19,6 +19,10 @@ describe("konfigurationLesen", () => {
     expect(() => konfigurationLesen({ funktionMax: "80" })).toThrow("funktionMax");
     expect(() => konfigurationLesen({ heikel: "^packages/" })).toThrow("heikel");
     expect(() => konfigurationLesen({ heikel: ["(kaputt"] })).toThrow();
+    expect(() => konfigurationLesen({ sicherheit: "^src/" })).toThrow("sicherheit");
+    expect(konfigurationLesen({}).sicherheit).toBeNull();
+    expect(konfigurationLesen({ sicherheit: null }).sicherheit).toBeNull();
+    expect(konfigurationLesen({ sicherheit: ["^src/auth/"] }).sicherheit).toEqual(["^src/auth/"]);
     expect(() => konfigurationLesen({ board: { owner: "o" } })).toThrow("board");
     expect(() => konfigurationLesen({ anleitung: 3 })).toThrow("anleitung");
   });
