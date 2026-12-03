@@ -6,7 +6,7 @@ Entstanden aus [Haben](https://github.com/Speicherstadt/haben), wo der Ablauf zu
 
 | Teil | Wo | Was |
 | --- | --- | --- |
-| PR-Regeln | `.github/workflows/pr-regeln.yml`, `werkzeug/pr-regeln/` | Titel, `Umgesetzt`/`Refs` statt `Closes`, neue Abhängigkeiten nur mit Begründung, Hinweise auf Code ohne Doku, Fix ohne Test, lange Funktionen, heikle Pfade, Selbstprüfung |
+| PR-Regeln | `.github/workflows/pr-regeln.yml`, `werkzeug/pr-regeln/` | Titel, `Umgesetzt`/`Refs` statt `Closes`, neue Abhängigkeiten nur mit Begründung, Hinweise auf Code ohne Doku, Fix ohne Test, lange Funktionen, heikle und sicherheitsrelevante Pfade, Selbstprüfung |
 | Kommentar | `.github/workflows/pr-regeln-kommentar.yml` | ein Kommentar je Pull Request mit dem Ergebnis, bei jedem Push geändert, auch bei Forks |
 | Board | `.github/workflows/board.yml`, `werkzeug/board/` | Karten wandern mit: zugewiesen oder PR geöffnet → „In Arbeit“, gemergt → „Im nächsten Release“ |
 | Übernehmen | `.github/workflows/uebernehmen.yml` | `/übernehmen` und `/freigeben` in Issues, Erinnerung nach 14 Tagen, Freigabe sieben Tage später |

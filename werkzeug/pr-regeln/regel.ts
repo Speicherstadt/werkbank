@@ -159,16 +159,21 @@ export function heikelHint(files: string[], k: Konfiguration): Report[] {
 /** Dateien, die immer die Sicherheitsprüfung brauchen: Workflows und eigene Actions, Container und Compose */
 const SICHERHEIT = /^\.github\/(workflows|actions)\/|(^|\/)(Dockerfile[^/]*|[^/]+\.Dockerfile|(docker-)?compose[^/]*\.ya?ml)$/;
 
+/** Dateien an sicherheitsrelevanten Pfaden (Konfiguration `sicherheit`, ohne sie `heikel`), ohne Markdown */
+function sicherheitsDateien(files: string[], k: Konfiguration): string[] {
+  return files.filter((file) => !file.endsWith(".md") && passt(k.sicherheit ?? k.heikel, file));
+}
+
 /**
  * Hinweis auf `sicherheit-pruefen` (docs/mitwirken.md, Review), wo die Pfade es sicher entscheiden: Workflows,
- * Container, heikle Pfade, neue Pakete. Ob Code Eingänge, Rechte oder Geheimnisse berührt, entscheidet weiter der
+ * Container, Pfade aus `sicherheit`, neue Pakete. Ob Code Eingänge, Rechte oder Geheimnisse berührt, entscheidet weiter der
  * Agent in `tdd-review`, Schritt 0. Bots (Renovate) bringen nur Updates und bekommen keinen Hinweis.
  */
 export function sicherheitHint(pr: { user: { login: string; type?: string } }, files: string[], neuePakete: string[], k: Konfiguration): Report[] {
   if (isBot(pr.user)) return [];
   const gruende = [
     ...files.filter((file) => SICHERHEIT.test(file)),
-    ...heikleDateien(files, k),
+    ...sicherheitsDateien(files, k),
     ...[...new Set(neuePakete)].map((name) => `neues Paket ${name}`),
   ];
   const einzeln = [...new Set(gruende)];
