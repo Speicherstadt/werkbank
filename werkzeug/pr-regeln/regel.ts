@@ -159,9 +159,9 @@ export function heikelHint(files: string[], k: Konfiguration): Report[] {
 /** Dateien, die immer die Sicherheitsprüfung brauchen: Workflows und eigene Actions, Container und Compose */
 const SICHERHEIT = /^\.github\/(workflows|actions)\/|(^|\/)(Dockerfile[^/]*|[^/]+\.Dockerfile|(docker-)?compose[^/]*\.ya?ml)$/;
 
-/** Dateien an sicherheitsrelevanten Pfaden (Konfiguration `sicherheit`, ohne sie `heikel`), ohne Markdown */
+/** Dateien an sicherheitsrelevanten Pfaden (Konfiguration `sicherheit`), ohne Markdown */
 function sicherheitsDateien(files: string[], k: Konfiguration): string[] {
-  return files.filter((file) => !file.endsWith(".md") && passt(k.sicherheit ?? k.heikel, file));
+  return files.filter((file) => !file.endsWith(".md") && passt(k.sicherheit, file));
 }
 
 /**
