@@ -100,6 +100,12 @@ export function vorigeFertigeVersion(tags: string[], tag: string): string | null
   return vorher.at(-1) ?? null;
 }
 
+/** Ziel-Revision für `git log`: existiert der Tag oder läuft es scharf, dieser Tag; bei `--probe` vor dem Tag `origin/main` bzw. `HEAD` */
+export function releaseEnde(tag: string, tags: string[], probe: boolean, refs: string[] = []): string {
+  if (tags.includes(tag) || !probe) return tag;
+  return refs.includes("origin/main") ? "origin/main" : "HEAD";
+}
+
 /** Nummer des Pull Requests aus der ersten Zeile eines Squash-Commits („… (#1441)“), sonst null */
 export function prNummer(nachricht: string): number | null {
   const pr = /\(#(\d+)\)\s*$/.exec(nachricht.split("\n")[0])?.[1];

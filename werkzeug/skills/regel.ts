@@ -12,14 +12,43 @@ export const HAUPTTEIL_MAX = 1500;
 export type Skill = { ordner: string; inhalt: string; dateien: string[] };
 export type Befund = { skill: string; message: string };
 
+const BLOCK_HEADER = /^[|>](?:[+-]?\d*|\d+[+-]?)(?:\s+#.*)?$/;
+
+function entquoten(wert: string): string {
+  if (wert.length >= 2 && ((wert.startsWith('"') && wert.endsWith('"')) || (wert.startsWith("'") && wert.endsWith("'")))) {
+    return wert.slice(1, -1);
+  }
+  return wert;
+}
+
+function yamlFeld(kopf: string, name: string): string | undefined {
+  const zeilen = kopf.split(/\r?\n/);
+  const start = zeilen.findIndex((zeile) => new RegExp(`^${name}:(?:\\s|$)`).test(zeile));
+  if (start < 0) return undefined;
+  const rest = zeilen[start].slice(name.length + 1).trim();
+  const block: string[] = [];
+  for (let i = start + 1; i < zeilen.length; i++) {
+    if (zeilen[i].trim() === "") block.push("");
+    else if (/^\s+/.test(zeilen[i])) block.push(zeilen[i].trim());
+    else break;
+  }
+  while (block.at(-1) === "") block.pop();
+  if (BLOCK_HEADER.test(rest)) {
+    const text = (rest.startsWith("|") ? block.join("\n") : block.join(" ")).trim();
+    return text || undefined;
+  }
+  const text = entquoten((rest ? [rest, ...block] : block).join(" ").trim());
+  return text || undefined;
+}
+
 export function frontMatter(inhalt: string): { name?: string; description?: string; rumpf: string } {
-  const treffer = /^---\n([\s\S]*?)\n---\n?/.exec(inhalt);
+  const treffer = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(inhalt);
   if (!treffer) return { rumpf: inhalt };
-  const feld = (name: string) => {
-    const zeile = new RegExp(`^${name}:\\s*(.*)$`, "m").exec(treffer[1])?.[1].trim();
-    return zeile?.replace(/^"(.*)"$/, "$1");
+  return {
+    name: yamlFeld(treffer[1], "name"),
+    description: yamlFeld(treffer[1], "description"),
+    rumpf: inhalt.slice(treffer[0].length),
   };
-  return { name: feld("name"), description: feld("description"), rumpf: inhalt.slice(treffer[0].length) };
 }
 
 const woerter = (text: string) => text.split(/\s+/).filter(Boolean).length;

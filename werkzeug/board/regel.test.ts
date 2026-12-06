@@ -3,6 +3,7 @@ import {
   istFertigeVersion,
   kommentar,
   prNummer,
+  releaseEnde,
   schliessendeStichwoerter,
   schritte,
   verweise,
@@ -130,6 +131,13 @@ describe("Release", () => {
     expect(vorigeFertigeVersion(tags, "v0.7.0")).toBe("v0.6.6");
     expect(vorigeFertigeVersion(tags, "v0.10.0")).toBe("v0.7.0");
     expect(vorigeFertigeVersion(["v0.7.0"], "v0.7.0")).toBeNull();
+  });
+
+  it("fällt bei --probe ohne vorhandenen Tag auf origin/main oder HEAD zurück", () => {
+    expect(releaseEnde("v0.7.0", ["v0.6.6", "v0.7.0"], true, ["origin/main"])).toBe("v0.7.0");
+    expect(releaseEnde("v0.7.0", ["v0.6.6"], true, ["origin/main"])).toBe("origin/main");
+    expect(releaseEnde("v0.7.0", ["v0.6.6"], true, [])).toBe("HEAD");
+    expect(releaseEnde("v0.7.0", ["v0.6.6"], false, ["origin/main"])).toBe("v0.7.0");
   });
 
   it("sammelt umgesetzte Issues mit ihren Pull Requests aus den Squash-Commits", () => {

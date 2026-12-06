@@ -67,7 +67,7 @@ in einer optionalen `projekt.md` im Ordner eines Werkbank-Skills (bleibt beim Sy
 | `beitrag-pruefen` | Einen Pull Request vor dem Review prüfen: gewollt, nach den Quellen richtig, einfachste Lösung, nach den Regeln |
 | `tdd-review` | Unabhängiges Review, das nur Fehler mit fehlschlagendem Test meldet und bis grüner CI behebt |
 | `sicherheit-pruefen` | Sicherheitsprüfung mit Angriffstest, parallel zum Review bei Eingängen von außen, Rechten, Geheimnissen |
-| `doku-pruefen` | Prüfung, wenn ein Pull Request nur Markdown ändert |
+| `doku-pruefen` | Prüfung der Markdown-Dateien: statt `tdd-review` bei reiner Doku, parallel dazu bei Code und Markdown |
 | `design-pruefen` | Oberfläche mit zwei getrennten Sichten prüfen: UX-Kritik und technische Prüfung |
 | `fork-pushen` | Eigene Commits sicher auf den Fork einer anderen Person pushen |
 | `prs-abarbeiten` | Offene Pull Requests als Maintainer nacheinander abarbeiten, vom einfachsten Merge an |
