@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -48,5 +48,22 @@ describe("skillErsetzen", () => {
     expect(readFileSync(join(ziel, "SKILL.md"), "utf8")).toBe("stand werkbank\n");
     expect(existsSync(join(ziel, "references/veraltet.md"))).toBe(false);
     expect(readFileSync(join(ziel, "projekt.md"), "utf8")).toBe("# Haben\n\nSKR03 und SKR04.\n");
+  });
+
+  it("bewahrt eine als Symlink angelegte projekt.md als Symlink ohne sie aufzulösen", () => {
+    const basis = neu();
+    const quelle = join(basis, "quelle");
+    const ziel = join(basis, "ziel");
+    mkdirSync(quelle, { recursive: true });
+    mkdirSync(ziel, { recursive: true });
+    writeFileSync(join(quelle, "SKILL.md"), "neu\n");
+    writeFileSync(join(ziel, "SKILL.md"), "alt\n");
+    writeFileSync(join(basis, "gemeinsam.md"), "# Gemeinsam\n");
+    symlinkSync("../gemeinsam.md", join(ziel, "projekt.md"));
+
+    skillErsetzen(quelle, ziel);
+
+    expect(lstatSync(join(ziel, "projekt.md")).isSymbolicLink()).toBe(true);
+    expect(readlinkSync(join(ziel, "projekt.md"))).toBe("../gemeinsam.md");
   });
 });
