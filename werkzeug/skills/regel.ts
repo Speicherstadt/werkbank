@@ -12,12 +12,20 @@ export const HAUPTTEIL_MAX = 1500;
 export type Skill = { ordner: string; inhalt: string; dateien: string[] };
 export type Befund = { skill: string; message: string };
 
+const BLOCK_HEADER = /^[|>](?:[+-]?\d*|\d+[+-]?)(?:\s+#.*)?$/;
+
+function entquoten(wert: string): string {
+  if (wert.length >= 2 && ((wert.startsWith('"') && wert.endsWith('"')) || (wert.startsWith("'") && wert.endsWith("'")))) {
+    return wert.slice(1, -1);
+  }
+  return wert;
+}
+
 function yamlFeld(kopf: string, name: string): string | undefined {
   const zeilen = kopf.split(/\r?\n/);
   const start = zeilen.findIndex((zeile) => new RegExp(`^${name}:(?:\\s|$)`).test(zeile));
   if (start < 0) return undefined;
   const rest = zeilen[start].slice(name.length + 1).trim();
-  if (rest !== "" && !/^[|>][+-]?\d*$/.test(rest)) return rest.replace(/^"(.*)"$/, "$1").replace(/^'(.*)'$/, "$1");
   const block: string[] = [];
   for (let i = start + 1; i < zeilen.length; i++) {
     if (zeilen[i].trim() === "") block.push("");
@@ -25,7 +33,11 @@ function yamlFeld(kopf: string, name: string): string | undefined {
     else break;
   }
   while (block.at(-1) === "") block.pop();
-  const text = (rest.startsWith("|") ? block.join("\n") : block.join(" ")).trim();
+  if (rest === "" || BLOCK_HEADER.test(rest)) {
+    const text = (rest.startsWith("|") ? block.join("\n") : block.join(" ")).trim();
+    return text || undefined;
+  }
+  const text = entquoten([rest, ...block].join(" ").trim());
   return text || undefined;
 }
 
