@@ -20,6 +20,19 @@ describe("pruefeSkill", () => {
     expect(messages).toEqual([expect.stringContaining("description hat"), expect.stringContaining("Wörter")]);
   });
 
+  it("liest mehrzeilige YAML-Beschreibungen (>-, |) und prüft ihre echte Länge", () => {
+    const gefaltet = `---\nname: beispiel\ndescription: >-\n  ${"a".repeat(200)}\n  ${"b".repeat(150)}\n---\n\nAblauf.\n`;
+    const literal = `---\nname: beispiel\ndescription: |\n  ${"c".repeat(200)}\n  ${"d".repeat(150)}\n---\n\nAblauf.\n`;
+    const kurz = "---\nname: 'beispiel'\ndescription: >-\n  Wann der Skill\n  geladen wird.\n---\n\nAblauf.\n";
+    expect(pruefeSkill({ ordner: "beispiel", inhalt: gefaltet, dateien: ["SKILL.md"] }).map((b) => b.message)).toEqual([
+      expect.stringContaining("description hat 351 Zeichen"),
+    ]);
+    expect(pruefeSkill({ ordner: "beispiel", inhalt: literal, dateien: ["SKILL.md"] }).map((b) => b.message)).toEqual([
+      expect.stringContaining("description hat 351 Zeichen"),
+    ]);
+    expect(pruefeSkill({ ordner: "beispiel", inhalt: kurz, dateien: ["SKILL.md"] })).toEqual([]);
+  });
+
   it("lässt erzeugte Skills lang", () => {
     const inhalt = skill("Wann laden.", "wort ".repeat(HAUPTTEIL_MAX + 1), "belegvorlage");
     expect(pruefeSkill({ ordner: "belegvorlage", inhalt, dateien: ["SKILL.md"] }, ["belegvorlage"])).toEqual([]);
