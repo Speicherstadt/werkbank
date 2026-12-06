@@ -33,11 +33,11 @@ function yamlFeld(kopf: string, name: string): string | undefined {
     else break;
   }
   while (block.at(-1) === "") block.pop();
-  if (rest === "" || BLOCK_HEADER.test(rest)) {
+  if (BLOCK_HEADER.test(rest)) {
     const text = (rest.startsWith("|") ? block.join("\n") : block.join(" ")).trim();
     return text || undefined;
   }
-  const text = entquoten([rest, ...block].join(" ").trim());
+  const text = entquoten((rest ? [rest, ...block] : block).join(" ").trim());
   return text || undefined;
 }
 
