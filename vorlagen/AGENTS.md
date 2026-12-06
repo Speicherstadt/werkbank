@@ -20,7 +20,8 @@ Markdowns), `sicherheit-pruefen` (Lücken mit Angriffstest belegen, parallel zu 
 (Push auf den Fork einer anderen Person), `prs-abarbeiten` (alle offenen Pull Requests, vom einfachsten Merge an),
 `issue-schreiben`, `board-pflegen` (das Board auf GitHub), `release`, `fehler-eingrenzen` (Ursache eines Fehlers über
 eine rote Prüfung finden) und `vorhaben-klaeren` (einen Plan vor dem Bauen mit der Person durchfragen).
-Aus diesem Projekt: `checks` (alle Prüfungen) <und weitere>.
+Aus diesem Projekt: `checks` (alle Prüfungen) <und weitere>; projektspezifische Ergänzungen zu einem Werkbank-Skill
+stehen optional in `projekt.md` in dessen Ordner und bleiben beim Sync erhalten.
 
 ## Nie
 

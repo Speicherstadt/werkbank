@@ -1,7 +1,8 @@
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { skillErsetzen } from "./ersetzen.ts";
 import { agentsMdErgaenzen, erklaerungen, fehlendInAgentsMd, MANIFEST, manifestLesen, manifestText, planen, prBeschreibung } from "./verteilung.ts";
 
 /*
@@ -59,8 +60,8 @@ for (const repo of repos) {
     const manifestPfad = join(arbeit, MANIFEST);
     const plan = planen(skills, ordner(ziel), manifestLesen(existsSync(manifestPfad) ? readFileSync(manifestPfad, "utf8") : null));
 
-    for (const name of [...plan.ersetzen, ...plan.entfernen]) rmSync(join(ziel, name), { recursive: true, force: true });
-    for (const name of plan.ersetzen) cpSync(join(werkbank, "skills", name), join(ziel, name), { recursive: true });
+    for (const name of plan.entfernen) rmSync(join(ziel, name), { recursive: true, force: true });
+    for (const name of plan.ersetzen) skillErsetzen(join(werkbank, "skills", name), join(ziel, name));
     writeFileSync(manifestPfad, manifestText(plan.ersetzen));
     // Fehlende Skills in AGENTS.md eintragen, sonst scheitert der Pull Request an der Skill-Prüfung
     const agentsPfad = join(arbeit, "AGENTS.md");

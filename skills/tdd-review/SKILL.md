@@ -5,7 +5,7 @@ description: "Unabhängiges Review eines Pull Requests in einem Projekt der Spei
 
 # TDD-Review
 
-Ein unabhängiger Reviewer prüft einen Pull Request und meldet **nur Fehler, die er mit einem fehlschlagenden Test beweisen kann**. Behauptungen ohne Test zählen nicht. Die Fehler werden nach Red-Green behoben; ist alles grün, mergt ein Maintainer oder mit dessen Zustimmung ein Collaborator. Der Ablauf für Menschen steht in docs/mitwirken.md des Projekts unter „Review“.
+Ein unabhängiger Reviewer prüft einen Pull Request und meldet **nur Fehler, die er mit einem fehlschlagenden Test beweisen kann**. Behauptungen ohne Test zählen nicht. Die Fehler werden nach Red-Green behoben; ist alles grün, mergt ein Maintainer oder mit dessen Zustimmung ein Collaborator. Der Ablauf für Menschen steht in docs/mitwirken.md des Projekts unter „Review“. Liegt `projekt.md` daneben, zusätzlich lesen.
 
 ## 0. Wer reviewt?
 
