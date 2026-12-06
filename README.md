@@ -118,7 +118,7 @@ Ein echtes Beispiel Schritt für Schritt: [Agentic Engineering bei Haben](https:
 [Stellwerk](https://github.com/Speicherstadt/stellwerk), [Soll](https://github.com/Speicherstadt/soll),
 [Kennwort](https://github.com/Speicherstadt/kennwort), [Steuerzentrale](https://github.com/Speicherstadt/steuerzentrale),
 [Abgeholt](https://github.com/Speicherstadt/abgeholt), [Verzweigt](https://github.com/Speicherstadt/verzweigt),
-[Bausteine](https://github.com/Speicherstadt/bausteine) und [Haben](https://github.com/Speicherstadt/haben) (erste fünf Skills im Sync, Rest folgt).
+[Bausteine](https://github.com/Speicherstadt/bausteine) und [Haben](https://github.com/Speicherstadt/haben).
 Haben AT folgt über den Merge von Haben.
 
 ## Lokal vor dem Push
