@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { issueLesen, kommentieren, schliessen } from "./github.ts";
-import { istFertigeVersion, kommentar, prNummer, verweise, vorigeFertigeVersion, zuSchliessen } from "./regel.ts";
+import { istFertigeVersion, kommentar, prNummer, releaseEnde, verweise, vorigeFertigeVersion, zuSchliessen } from "./regel.ts";
 
 /*
  * Schließt beim Release einer fertigen Version alle Issues, die seit der vorigen fertigen Version mit
@@ -9,7 +9,7 @@ import { istFertigeVersion, kommentar, prNummer, verweise, vorigeFertigeVersion,
  * schließt nichts. Das Board schiebt geschlossene Karten selbst nach „Erledigt“.
  *
  *   bun werkzeug/board/release.ts v0.7.0            schließt (GITHUB_TOKEN mit issues: write)
- *   bun werkzeug/board/release.ts v0.7.0 --probe    zeigt nur, was geschlossen würde
+ *   bun werkzeug/board/release.ts v0.7.0 --probe    zeigt nur, was geschlossen würde (auch vor dem Tag gegen origin/main/HEAD)
  */
 
 const [tag, schalter] = process.argv.slice(2);
@@ -23,13 +23,16 @@ if (!tag || !istFertigeVersion(tag)) {
 }
 
 const git = (...args: string[]) => execFileSync("git", args, { encoding: "utf8" });
-const vorher = vorigeFertigeVersion(git("tag", "--list", "v*").split("\n").filter(Boolean), tag);
+const tags = git("tag", "--list", "v*").split("\n").filter(Boolean);
+const vorher = vorigeFertigeVersion(tags, tag);
 if (!vorher) {
   console.log(`Issues schließen: keine fertige Version vor ${tag}, nichts zu tun`);
   process.exit(0);
 }
 
-const commits = git("log", "--format=%B%x00", `${vorher}..${tag}`)
+const refs = probe && !tags.includes(tag) ? git("for-each-ref", "--format=%(refname:short)", "refs/remotes/origin/main").split("\n").filter(Boolean) : [];
+const ende = releaseEnde(tag, tags, probe, refs);
+const commits = git("log", "--format=%B%x00", `${vorher}..${ende}`)
   .split("\0")
   .map((nachricht) => nachricht.trim());
 // Heutige Beschreibung der Pull Requests, deren Commit nur `Refs` hat: ein nach dem Merge gesetztes `Umgesetzt`
@@ -45,7 +48,7 @@ for (const nachricht of commits) {
   }
 }
 const liste = zuSchliessen(commits.filter(Boolean), beschreibungen);
-console.log(`Issues schließen: ${liste.size} umgesetzt zwischen ${vorher} und ${tag}`);
+console.log(`Issues schließen: ${liste.size} umgesetzt zwischen ${vorher} und ${ende === tag ? tag : `${tag} (${ende})`}`);
 
 for (const [issue, prs] of liste) {
   if (probe) {
