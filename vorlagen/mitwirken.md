@@ -95,12 +95,13 @@ Bevor ein Pull Request ins [Review](#review) geht, egal von wem, beantwortet jem
 
 ## Review { #review }
 
-Jeder Pull Request mit Code bekommt vor dem Merge ein unabhängiges **TDD-Review** (Skill `tdd-review`), jeder mit Markdown eine **Doku-Prüfung** (Skill `doku-pruefen`); bei beidem laufen beide nebeneinander. Berührt der Code Eingänge von außen, Rechte, Geheimnisse, neue Abhängigkeiten, Workflows oder Pfade aus `sicherheit` in `.github/werkbank.json` (fachlich heikel heißt nicht von selbst sicherheitsrelevant), prüft parallel ein weiterer Agent die **Sicherheit** (Skill `sicherheit-pruefen`); auch dort ist nur ein Angriffstest, der fehlschlägt, ein Befund.
+Jeder Pull Request mit Code bekommt vor dem Merge ein unabhängiges **TDD-Review** (Skill `tdd-review`), jeder mit Markdown eine **Doku-Prüfung** (Skill `doku-pruefen`); bei beidem laufen beide nebeneinander. Berührt der Code Eingänge von außen, Rechte, Geheimnisse, neue Abhängigkeiten, Workflows oder Pfade aus `sicherheit` in `.github/werkbank.json` (fachlich heikel heißt nicht von selbst sicherheitsrelevant), prüft parallel ein weiterer Agent die **Sicherheit** (Skill `sicherheit-pruefen`); auch dort ist nur ein Angriffstest, der fehlschlägt, ein Befund. Bei größeren Änderungen an der Oberfläche prüft zusätzlich Skill `design-pruefen` (Modus PR-Prüfung).
 
 1. **Unabhängig:** Wer den Code geschrieben hat, reviewt ihn nicht. Ein Agent, der mitgeschrieben hat, startet einen neuen ohne diesen Verlauf.
 2. **Nur mit rotem Test:** Nur ein Test, der auf dem Stand des Pull Requests fehlschlägt, ist ein Befund (Ausnahme: Gegenprobe bei neuer oder geänderter Logik ohne Test, die bei einer Probeänderung grün bleibt). Stil und Namen sind keiner.
-3. **Red → Green:** Test und Fix als eigene Commits auf den Branch des Pull Requests. Keine Tests abschwächen, keine Commits von Beitragenden umschreiben.
+3. **Red → Green:** Test und Fix als eigene Commits auf den Branch des Pull Requests (im Fork mit „Allow edits by maintainers“, um das wir sonst bitten; ein eigener Pull Request ist der letzte Ausweg). Keine Tests abschwächen, keine Commits von Beitragenden umschreiben.
 4. **Grün:** Lokal gezielt, die volle Suite in der CI. Einen Job neu starten nur bei einem erkannten Fehler der Infrastruktur, höchstens einmal.
+5. **Bericht nach dem Merge:** zwei, drei Sätze, was das Problem war und was sich geändert hat, darunter als Liste PR-Link, Befunde, CI-Stand und was offen bleibt.
 
 ### Runden { #runden }
 
@@ -118,5 +119,6 @@ Für Markdown gibt es keinen roten Test: Ein Befund braucht ein Zitat und den Be
 | Fachlich heikel (`heikel` in `.github/werkbank.json`) | erst nach einem „OK“ des Maintainers auf eine kurze Zusammenfassung mit Quelle |
 | Ohne Issue, grundsätzliche Entscheidung, Ablehnen | entscheidet der Maintainer zuerst |
 | Release | nur nach ausdrücklichem „OK“ des Maintainers (Skill `release`) |
+| Ein Check ist auf dem Pull Request und auf `main` genauso rot (derselbe Job, derselbe Fehler) | trotzdem, wenn der Pull Request die Stelle nicht berührt und nicht fachlich heikel ist; der Merge-Kommentar verlinkt den roten Lauf auf `main` |
 | Reparatur eines roten `main` | direkt auf `main`, vom Maintainer oder auf seine Anweisung: nur was den Check wieder grün macht, kein Test abgeschwächt |
-| Rote CI durch den Pull Request, Code ohne TDD-Review, Markdown ohne Doku-Prüfung | nicht |
+| Rote CI durch den Pull Request, Code ohne TDD-Review, Markdown ohne Doku-Prüfung, sicherheitsrelevanter Code ohne Sicherheitsprüfung | nicht |
