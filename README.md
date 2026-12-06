@@ -50,7 +50,7 @@ prüft und wer ein Projekt betreut.
 | 🙋 Übernehmen | `.github/workflows/uebernehmen.yml` | `/übernehmen` und `/freigeben` in Issues, Erinnerung nach 14 Tagen, Freigabe sieben Tage später |
 | 🏁 Issues schließen | `.github/workflows/issues-schliessen.yml` | eine fertige Version schließt die umgesetzten Issues mit Link auf das Release |
 | 🤖 Skills | `skills/`, `werkzeug/skills/` | allgemeine Skills für Agenten; der Sync bringt sie per Pull Request nach `.agents/skills/` jedes Projekts, die Skill-Prüfung läuft in „PR-Regeln“ |
-| 📄 Vorlagen | `vorlagen/` | Aufrufe der Workflows, `werkbank.json`, `AGENTS.md`, `CLAUDE.md`, `docs/mitwirken.md` |
+| 📄 Vorlagen | `vorlagen/` | Aufrufe der Workflows, `werkbank.json`, `AGENTS.md`, `CLAUDE.md`, `DESIGN.md`, `docs/mitwirken.md` |
 
 Was nur ein Projekt betrifft, steht in seiner `.github/werkbank.json`, in seinen eigenen Skills (mindestens `checks`)
 und in seinem `docs/mitwirken.md`. Alle Einstellungen mit Standardwert stehen in `werkzeug/konfiguration.ts`.
@@ -91,9 +91,10 @@ Ein echtes Beispiel Schritt für Schritt: [Agentic Engineering bei Haben](https:
    nach `.github/workflows/` kopieren; `release-issues.yml` als Job in den eigenen Release-Workflow.
 2. **Einstellungen:** `vorlagen/werkbank.json` nach `.github/werkbank.json`, Board-Nummer und Links eintragen, dazu
    was abweicht. Unbekannte Schlüssel sind ein Fehler.
-3. **Doku und Agenten:** `vorlagen/AGENTS.md`, `vorlagen/CLAUDE.md` und `vorlagen/mitwirken.md` (nach `docs/`)
-   übernehmen und die Platzhalter füllen. Einen eigenen Skill `checks` mit den Prüfbefehlen des Projekts unter
-   `.agents/skills/checks/` anlegen und `.claude/skills` als Verweis auf `../.agents/skills`.
+3. **Doku und Agenten:** `vorlagen/AGENTS.md`, `vorlagen/CLAUDE.md`, `vorlagen/DESIGN.md` (bei Projekten mit
+   Oberfläche) und `vorlagen/mitwirken.md` (nach `docs/`) übernehmen und die Platzhalter füllen. Einen eigenen Skill
+   `checks` mit den Prüfbefehlen des Projekts unter `.agents/skills/checks/` anlegen und `.claude/skills` als Verweis
+   auf `../.agents/skills`.
 4. **Skills:** das Projekt in `verteilung.json` eintragen; der nächste Lauf von „Skills verteilen“ öffnet dort einen
    Pull Request.
 5. **Auf GitHub** (braucht Admin-Rechte):
