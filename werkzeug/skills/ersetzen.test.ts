@@ -66,4 +66,34 @@ describe("skillErsetzen", () => {
     expect(lstatSync(join(ziel, "projekt.md")).isSymbolicLink()).toBe(true);
     expect(readlinkSync(join(ziel, "projekt.md"))).toBe("../gemeinsam.md");
   });
+
+  it("folgt keinem Symlink als Ziel-Ordner, um eine externe projekt.md hineinzukopieren", () => {
+    const basis = neu();
+    const quelle = join(basis, "quelle");
+    const extern = join(basis, "extern");
+    const ziel = join(basis, "ziel");
+    mkdirSync(quelle, { recursive: true });
+    mkdirSync(extern, { recursive: true });
+    writeFileSync(join(quelle, "SKILL.md"), "neu\n");
+    writeFileSync(join(extern, "projekt.md"), "geheim\n");
+    symlinkSync(extern, ziel);
+
+    skillErsetzen(quelle, ziel);
+
+    expect(existsSync(join(ziel, "projekt.md"))).toBe(false);
+    expect(readFileSync(join(ziel, "SKILL.md"), "utf8")).toBe("neu\n");
+  });
+
+  it("ersetzt ein bestehendes Ziel auch dann, wenn es eine reguläre Datei ist", () => {
+    const basis = neu();
+    const quelle = join(basis, "quelle");
+    const ziel = join(basis, "ziel");
+    mkdirSync(quelle, { recursive: true });
+    writeFileSync(join(quelle, "SKILL.md"), "neu\n");
+    writeFileSync(ziel, "keine mappe\n");
+
+    skillErsetzen(quelle, ziel);
+
+    expect(readFileSync(join(ziel, "SKILL.md"), "utf8")).toBe("neu\n");
+  });
 });
