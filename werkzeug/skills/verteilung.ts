@@ -5,6 +5,7 @@
  */
 
 export const MANIFEST = ".agents/skills/.werkbank.json";
+export const PROJEKT_DATEI = "projekt.md";
 
 export type Manifest = { skills: string[] };
 
@@ -35,7 +36,7 @@ export function planen(werkbank: string[], projekt: string[], manifest: Manifest
 }
 
 export function manifestText(skills: string[]): string {
-  return `${JSON.stringify({ $kommentar: "Skills aus https://github.com/Speicherstadt/werkbank; der Sync ersetzt sie, Änderungen dort machen", skills: [...skills].sort() }, null, 2)}\n`;
+  return `${JSON.stringify({ $kommentar: "Skills aus https://github.com/Speicherstadt/werkbank; der Sync ersetzt sie (projekt.md bleibt erhalten), Änderungen dort machen", skills: [...skills].sort() }, null, 2)}\n`;
 }
 
 /**
@@ -92,6 +93,9 @@ export function prBeschreibung(werkbankSha: string, plan: Plan, fehlend: string[
       "",
       `In AGENTS.md ergänzt: ${fehlend.map((name) => `\`${name}\``).join(", ")}, mit der Erklärung aus vorlagen/AGENTS.md der Werkbank. Ohne den Eintrag bliebe die Skill-Prüfung rot; die Formulierung bitte prüfen und bei Bedarf in diesem Pull Request anpassen.`,
     );
-  zeilen.push("", "Änderungen an diesen Skills gehören in die Werkbank, nicht hierher: Der nächste Sync überschreibt sie.");
+  zeilen.push(
+    "",
+    "Änderungen an diesen Skills gehören in die Werkbank, nicht hierher: Der nächste Sync überschreibt sie (eine eigene `projekt.md` im Skill-Ordner bleibt erhalten).",
+  );
   return zeilen.join("\n");
 }

@@ -4,9 +4,9 @@ import { ANWEISUNG_MAX, pruefeAgentsMd, BESCHREIBUNG_MAX, HAUPTTEIL_MAX, pruefeA
 const skill = (beschreibung: string, rumpf = "Ablauf.", name = "beispiel") => `---\nname: "${name}"\ndescription: "${beschreibung}"\n---\n\n${rumpf}\n`;
 
 describe("pruefeSkill", () => {
-  it("lässt einen kurzen Skill mit genannten Referenzen durch", () => {
+  it("lässt einen kurzen Skill mit genannten Referenzen und optionaler projekt.md durch", () => {
     const inhalt = skill("Wann laden.", "Vorlagen in `references/vorlagen.md`.");
-    expect(pruefeSkill({ ordner: "beispiel", inhalt, dateien: ["SKILL.md", "references/vorlagen.md"] })).toEqual([]);
+    expect(pruefeSkill({ ordner: "beispiel", inhalt, dateien: ["SKILL.md", "projekt.md", "references/vorlagen.md"] })).toEqual([]);
   });
 
   it("meldet einen falschen Namen und eine fehlende Beschreibung", () => {

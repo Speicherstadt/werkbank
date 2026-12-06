@@ -52,8 +52,9 @@ prüft und wer ein Projekt betreut.
 | 🤖 Skills | `skills/`, `werkzeug/skills/` | allgemeine Skills für Agenten; der Sync bringt sie per Pull Request nach `.agents/skills/` jedes Projekts, die Skill-Prüfung läuft in „PR-Regeln“ |
 | 📄 Vorlagen | `vorlagen/` | Aufrufe der Workflows, `werkbank.json`, `AGENTS.md`, `CLAUDE.md`, `DESIGN.md`, `docs/mitwirken.md` |
 
-Was nur ein Projekt betrifft, steht in seiner `.github/werkbank.json`, in seinen eigenen Skills (mindestens `checks`)
-und in seinem `docs/mitwirken.md`. Alle Einstellungen mit Standardwert stehen in `werkzeug/konfiguration.ts`.
+Was nur ein Projekt betrifft, steht in seiner `.github/werkbank.json`, in seinen eigenen Skills (mindestens `checks`),
+in einer optionalen `projekt.md` im Ordner eines Werkbank-Skills (bleibt beim Sync erhalten) und in seinem
+`docs/mitwirken.md`. Alle Einstellungen mit Standardwert stehen in `werkzeug/konfiguration.ts`.
 
 ## Skills
 
@@ -150,7 +151,8 @@ Release, damit man sieht, ab wann die Änderung bei den Nutzern ankommt.
 <summary><b>Was, wenn ein Projekt eine Regel anders braucht?</b></summary>
 
 Dafür gibt es `.github/werkbank.json`: Grenzen wie `funktionMax`, heikle Pfade, Ausnahmen. Was darüber hinaus nur ein
-Projekt betrifft, steht in seinen eigenen Skills und in seinem `docs/mitwirken.md`.
+Projekt betrifft, steht in seinen eigenen Skills, in einer optionalen `projekt.md` im Ordner eines Werkbank-Skills und
+in seinem `docs/mitwirken.md`.
 </details>
 
 <details>

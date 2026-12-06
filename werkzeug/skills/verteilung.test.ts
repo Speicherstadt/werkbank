@@ -34,6 +34,7 @@ describe("prBeschreibung", () => {
     expect(text).toContain("werkbank@0123456");
     expect(text).toContain("Entfernt (nicht mehr in der Werkbank): `alt`");
     expect(text).toContain("eigenen Skill mit demselben Namen hat: `release`");
+    expect(text).toContain("`projekt.md`");
   });
 });
 
