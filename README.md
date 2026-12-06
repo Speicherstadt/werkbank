@@ -9,7 +9,7 @@ für Pull Requests, dasselbe Board und dieselben Skills für Agenten, ob mit Cla
 Entstanden in [Haben](https://github.com/Speicherstadt/haben), wo der Ablauf zuerst lief.
 
 [![CI](https://github.com/Speicherstadt/werkbank/actions/workflows/ci.yml/badge.svg)](https://github.com/Speicherstadt/werkbank/actions/workflows/ci.yml)
-[![Projekte](https://img.shields.io/badge/Projekte-11%20angeschlossen-3a9a83)](#angeschlossen)
+[![Projekte](https://img.shields.io/badge/Projekte-12%20angeschlossen-3a9a83)](#angeschlossen)
 [![Skills](https://img.shields.io/badge/Skills-13-d0683f)](#skills)
 
 [Warum?](#warum-die-werkbank) •
@@ -117,9 +117,9 @@ Ein echtes Beispiel Schritt für Schritt: [Agentic Engineering bei Haben](https:
 [Kontext](https://github.com/Speicherstadt/kontext), [Fixpunkt](https://github.com/Speicherstadt/fixpunkt),
 [Stellwerk](https://github.com/Speicherstadt/stellwerk), [Soll](https://github.com/Speicherstadt/soll),
 [Kennwort](https://github.com/Speicherstadt/kennwort), [Steuerzentrale](https://github.com/Speicherstadt/steuerzentrale),
-[Abgeholt](https://github.com/Speicherstadt/abgeholt), [Verzweigt](https://github.com/Speicherstadt/verzweigt) und
-[Bausteine](https://github.com/Speicherstadt/bausteine).
-Haben und Haben AT haben eigene, auf Haben zugeschnittene Fassungen der Skills und bleiben vorerst außerhalb des Syncs.
+[Abgeholt](https://github.com/Speicherstadt/abgeholt), [Verzweigt](https://github.com/Speicherstadt/verzweigt),
+[Bausteine](https://github.com/Speicherstadt/bausteine) und [Haben](https://github.com/Speicherstadt/haben) (erste fünf Skills im Sync, Rest folgt).
+Haben AT folgt über den Merge von Haben.
 
 ## Lokal vor dem Push
 
