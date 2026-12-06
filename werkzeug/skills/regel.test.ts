@@ -48,6 +48,13 @@ describe("pruefeSkill", () => {
     ]);
   });
 
+  it("entquotet auch Werte, die im YAML erst auf der nächsten Zeile beginnen", () => {
+    const gueltig = `---\nname:\n  "beispiel"\ndescription:\n  "${"a".repeat(BESCHREIBUNG_MAX)}"\n---\n\nAblauf.\n`;
+    const leer = '---\nname: beispiel\ndescription:\n  ""\n---\n\nAblauf.\n';
+    expect(pruefeSkill({ ordner: "beispiel", inhalt: gueltig, dateien: ["SKILL.md"] })).toEqual([]);
+    expect(pruefeSkill({ ordner: "beispiel", inhalt: leer, dateien: ["SKILL.md"] }).map((b) => b.message)).toEqual(["description fehlt im Front Matter"]);
+  });
+
   it("lässt erzeugte Skills lang", () => {
     const inhalt = skill("Wann laden.", "wort ".repeat(HAUPTTEIL_MAX + 1), "belegvorlage");
     expect(pruefeSkill({ ordner: "belegvorlage", inhalt, dateien: ["SKILL.md"] }, ["belegvorlage"])).toEqual([]);
