@@ -33,7 +33,7 @@ Von oben nach unten, wie einfach der Merge ist:
 4. **Autor hat nachgeliefert:** nur die neuen Commits gegen die offenen Befunde prüfen
 5. **Konflikt oder rote CI**, die der Pull Request selbst verursacht; einen Konflikt mit `main` lösen wir selbst (Schritt 3)
 6. **Wartet auf den Autor:** Befunde stehen schon im Pull Request, seitdem nichts Neues. Nichts tun, bis die Frist aus unserem Kommentar abläuft (`beitrag-pruefen`, Schritt 6); danach ergänzt ein Agent die offenen Befunde (`beitrag-pruefen`, Schritt 6, „Ergänzen“), ohne die Schritte 1 bis 4 neu.
-7. **Prüfungen fehlen:** Selbstprüfung oder unabhängiges Review fehlt oder reicht nicht bis zum letzten Commit des Autors, auch wenn der Pull Request sonst weiter oben stünde; liegt unsere Bitte über 14 Tage zurück, fragt die Rangliste den Maintainer: fertig machen oder schließen? Sagt er „fertig machen“, steht der Pull Request nach seinem Stand weiter oben. Nachbesserungen auf unsere Befunde stehen auf Platz 4, reine Testdaten-Änderungen mit unabhängigem Review und Pull Requests, bei denen nach den Prüfungen nur Nachträge kamen (Schritt 1), nach ihrem Stand weiter oben (docs/mitwirken.md des Projekts, „Beiträge annehmen“).
+7. **Prüfungen fehlen:** Selbstprüfung oder unabhängiges Review fehlt oder reicht nicht bis zum letzten Commit des Autors, auch wenn der Pull Request sonst weiter oben stünde; nach 14 Tagen seit unserer Bitte fragt die Rangliste den Maintainer: fertig machen (dann Platz nach dem Stand) oder schließen? Nachbesserungen auf unsere Befunde stehen auf Platz 4, reine Testdaten-Änderungen mit unabhängigem Review und Pull Requests, bei denen nach den Prüfungen nur Nachträge kamen (Schritt 1), nach ihrem Stand weiter oben (docs/mitwirken.md des Projekts, „Beiträge annehmen“).
 
 Gleich einfache Pull Requests nach Alter.
 
@@ -52,7 +52,7 @@ Platz 7 bekommt keinen Agenten, nur einmal eine freundliche Bitte mit Link auf S
 - eigener Worktree und eigene Testumgebung (Skill `checks`), nie die laufende Entwicklungsumgebung der Person
 - nichts posten, pushen oder mergen
 - Fixes in eigenen Commits auf einem lokalen Branch, ein Fehler im Code mit rotem Test (`tdd-review`)
-- **nur Nachträge** (Schritt 1): keine Bitte an den Autor um neue Prüfungen, sondern `main` per Merge hereinholen, Konflikte lösen, Migrationen neu erzeugen (Schritt 2) und nur prüfen, was seit dem geprüften Commit dazukam; berührt unsere Konfliktlösung mehr als Lockfiles, Generiertes und Migrationen, prüft sie ein frischer Agent (`tdd-review`, Schritt 0), sonst reicht die CI
+- **nur Nachträge** (Schritt 1): statt neuer Prüfungen `main` per Merge hereinholen, Konflikte lösen, Migrationen neu erzeugen (Schritt 2) und nur prüfen, was seit dem geprüften Commit dazukam; berührt unsere Konfliktlösung mehr als Lockfiles, Generiertes und Migrationen, prüft sie ein frischer Agent (`tdd-review`, Schritt 0), sonst reicht die CI
 - Bericht mit Befunden, Commits, HEAD und Tree, gelaufenen und übersprungenen Checks und „Red Flag ja/nein“
 
 Mit dem Bericht:
