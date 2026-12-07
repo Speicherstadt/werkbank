@@ -32,8 +32,8 @@ Von oben nach unten, wie einfach der Merge ist:
 3. **Neu und heikel oder groß** (heikel nach `beitrag-pruefen`, Schritt 2; Hinweis „Fachlich heikel“ im Kommentar von „PR-Regeln“): braucht eine volle Prüfung und das OK des Maintainers
 4. **Autor hat nachgeliefert:** nur die neuen Commits gegen die offenen Befunde prüfen
 5. **Konflikt oder rote CI**, die der Pull Request selbst verursacht; einen Konflikt mit `main` lösen wir selbst (Schritt 3)
-6. **Wartet auf den Autor:** Befunde stehen schon im Pull Request, seitdem nichts Neues. Nichts tun, bis die Frist aus unserem Kommentar abläuft (`beitrag-pruefen`, Schritt 6); danach machen wir fertig, Platz nach dem übrigen Stand.
-7. **Prüfungen fehlen:** Selbstprüfung oder unabhängiges Review fehlt oder reicht nicht bis zum letzten Commit des Autors, auch wenn der Pull Request sonst weiter oben stünde; liegt unsere Bitte über 14 Tage zurück, fragt die Rangliste den Maintainer: fertig machen oder schließen? Nachbesserungen auf unsere Befunde stehen auf Platz 4, reine Testdaten-Änderungen mit unabhängigem Review und Pull Requests, bei denen nach den Prüfungen nur Nachträge kamen (Schritt 1), nach ihrem Stand weiter oben (docs/mitwirken.md des Projekts, „Beiträge annehmen“).
+6. **Wartet auf den Autor:** Befunde stehen schon im Pull Request, seitdem nichts Neues. Nichts tun, bis die Frist aus unserem Kommentar abläuft (`beitrag-pruefen`, Schritt 6); danach ergänzt ein Agent die offenen Befunde (`beitrag-pruefen`, Schritt 6, „Ergänzen“), ohne die Schritte 1 bis 4 neu.
+7. **Prüfungen fehlen:** Selbstprüfung oder unabhängiges Review fehlt oder reicht nicht bis zum letzten Commit des Autors, auch wenn der Pull Request sonst weiter oben stünde; liegt unsere Bitte über 14 Tage zurück, fragt die Rangliste den Maintainer: fertig machen oder schließen? Sagt er „fertig machen“, steht der Pull Request nach seinem Stand weiter oben. Nachbesserungen auf unsere Befunde stehen auf Platz 4, reine Testdaten-Änderungen mit unabhängigem Review und Pull Requests, bei denen nach den Prüfungen nur Nachträge kamen (Schritt 1), nach ihrem Stand weiter oben (docs/mitwirken.md des Projekts, „Beiträge annehmen“).
 
 Gleich einfache Pull Requests nach Alter.
 
@@ -52,14 +52,14 @@ Platz 7 bekommt keinen Agenten, nur einmal eine freundliche Bitte mit Link auf S
 - eigener Worktree und eigene Testumgebung (Skill `checks`), nie die laufende Entwicklungsumgebung der Person
 - nichts posten, pushen oder mergen
 - Fixes in eigenen Commits auf einem lokalen Branch, ein Fehler im Code mit rotem Test (`tdd-review`)
-- **nur Nachträge** (Schritt 1): keine Bitte an den Autor um neue Prüfungen, sondern `main` per Merge hereinholen, Konflikte lösen, Migrationen neu erzeugen (Schritt 2) und nur prüfen, was seit dem geprüften Commit dazukam; ändert unsere Konfliktlösung Logik, prüft sie ein frischer Agent (`tdd-review`, Schritt 0), Lockfiles, Generiertes und Migrationen nur die CI
+- **nur Nachträge** (Schritt 1): keine Bitte an den Autor um neue Prüfungen, sondern `main` per Merge hereinholen, Konflikte lösen, Migrationen neu erzeugen (Schritt 2) und nur prüfen, was seit dem geprüften Commit dazukam; berührt unsere Konfliktlösung mehr als Lockfiles, Generiertes und Migrationen, prüft sie ein frischer Agent (`tdd-review`, Schritt 0), sonst reicht die CI
 - Bericht mit Befunden, Commits, HEAD und Tree, gelaufenen und übersprungenen Checks und „Red Flag ja/nein“
 
 Mit dem Bericht:
 
 - **Red Flag:** Ist fachlich etwas falsch, ein Schutzmechanismus aufgeweicht, eine Migration falsch oder eine Grundsatzfrage offen, anhalten und den Maintainer mit Empfehlung fragen.
 - **Fixes von uns:** Vor dem Push den Head des Pull Requests erneut lesen, weil Autoren während der Prüfung force-pushen. Dann pushen, aus einem Fork nach `fork-pushen`, danach den Tree des neuen Heads mit dem Tree des lokalen Branches vergleichen.
-- **Autor muss liefern:** nur die Befunde posten, vor dem Merge nötig und Vorschläge getrennt, dann die eigene Zuweisung aufheben (`gh pr edit <nr> --remove-assignee @me`); ebenso, wenn der Skill den Pull Request abgibt
+- **Autor muss liefern:** nur die Befunde mit der Frist posten, vor dem Merge nötig und Vorschläge getrennt, dann die eigene Zuweisung aufheben (`gh pr edit <nr> --remove-assignee @me`); ebenso, wenn der Skill den Pull Request abgibt
 - **Fertig:** siehe 4
 
 Jeder Pull Request bekommt einen Kommentar mit dem Ergebnis. Bei heiklen Pull Requests gehört die fachliche Einschätzung mit Quelle dazu.
