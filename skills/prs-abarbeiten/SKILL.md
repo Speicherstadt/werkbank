@@ -17,11 +17,9 @@ Der Skill ordnet und verteilt nur. Die Prüfung eines Pull Requests macht `beitr
 - Wer zuletzt etwas getan hat: neue Commits oder Kommentare des Autors seit unserem letzten Kommentar? Wartet er auf uns oder wir auf ihn?
 - Migrationen im Diff mit ihrer Nummer, falls das Projekt welche hat
 - Heikel (Pfade aus `heikel` in .github/werkbank.json oder fachlich heikel nach `beitrag-pruefen`, Schritt 2, auch Migration auf bestehenden Daten) und sicherheitsrelevant (Pfade aus `sicherheit`, Workflows, Container, neue Pakete, Eingänge/Rechte/Geheimnisse nach `sicherheit-pruefen`, Schritt 0; Hinweis „Sicherheitsrelevant“ im Kommentar von „PR-Regeln“)?
-- Prüfungen des Autors (nur bei Pull Requests von jemandem ohne Schreibrecht): Selbstprüfung nach `beitrag-pruefen` und unabhängiges Review (`tdd-review` für Code, `doku-pruefen` für Markdown, bei sicherheitsrelevantem Code auch `sicherheit-pruefen`) als Kommentare, die seinen letzten Commit nennen oder per Nachtrag bis zu ihm reichen? Kamen nach dem geprüften Commit nur Nachträge (`main` per Merge, Konfliktlösung, neu erzeugte Migrationen, ein kleiner Commit ohne neues Thema; docs/mitwirken.md des Projekts, „Beiträge annehmen“), gelten die Prüfungen: Der Pull Request steht nach seinem übrigen Stand, den Nachtrag prüfen wir.
+- Prüfungen des Autors (nur bei Pull Requests von jemandem ohne Schreibrecht): Selbstprüfung nach `beitrag-pruefen` und unabhängiges Review (`tdd-review` für Code, `doku-pruefen` für Markdown, bei sicherheitsrelevantem Code auch `sicherheit-pruefen`) als Kommentare, die seinen letzten Commit nennen oder per Nachtrag bis zu ihm reichen? Kamen danach nur Nachträge (docs/mitwirken.md des Projekts, „Beiträge annehmen“), gelten sie: Der Pull Request steht nach seinem übrigen Stand, den Nachtrag prüfen wir.
 
 Ist auf `main` ein Check rot, kommt das vor allem anderen: Sonst ist er in jedem Pull Request rot. Den Fix legt der Maintainer direkt auf `main` an oder lässt ihn auf seine Anweisung anlegen, in den Grenzen von „Wer mergt was“ in docs/mitwirken.md des Projekts; ein fachlich heikler Fix geht als Pull Request.
-
-Pull Requests von Collaborators laufen ohne Nachfrage wie alle anderen, nur ohne Prüfungen des Autors.
 
 ## 2. Rangliste
 
@@ -34,17 +32,14 @@ Von oben nach unten, wie einfach der Merge ist:
 3. **Neu und heikel oder groß** (heikel nach `beitrag-pruefen`, Schritt 2; Hinweis „Fachlich heikel“ im Kommentar von „PR-Regeln“): braucht eine volle Prüfung und das OK des Maintainers
 4. **Autor hat nachgeliefert:** nur die neuen Commits gegen die offenen Befunde prüfen
 5. **Konflikt oder rote CI**, die der Pull Request selbst verursacht; einen Konflikt mit `main` lösen wir selbst (Schritt 3)
-6. **Wartet auf den Autor:** Befunde stehen schon im Pull Request, seitdem nichts Neues. Nichts tun.
-7. **Prüfungen fehlen:** Selbstprüfung oder unabhängiges Review fehlt oder reicht nicht bis zum letzten Commit des Autors, auch wenn der Pull Request sonst weiter oben stünde; Nachbesserungen auf unsere Befunde stehen auf Platz 4, reine Testdaten-Änderungen mit unabhängigem Review und Pull Requests, bei denen nach den Prüfungen nur Nachträge kamen (Schritt 1), nach ihrem Stand weiter oben (docs/mitwirken.md des Projekts, „Beiträge annehmen“).
+6. **Wartet auf den Autor:** Befunde stehen schon im Pull Request, seitdem nichts Neues. Nichts tun, bis die Frist aus unserem Kommentar abläuft (`beitrag-pruefen`, Schritt 6); danach machen wir fertig, Platz nach dem übrigen Stand.
+7. **Prüfungen fehlen:** Selbstprüfung oder unabhängiges Review fehlt oder reicht nicht bis zum letzten Commit des Autors, auch wenn der Pull Request sonst weiter oben stünde; liegt unsere Bitte über 14 Tage zurück, fragt die Rangliste den Maintainer: fertig machen oder schließen? Nachbesserungen auf unsere Befunde stehen auf Platz 4, reine Testdaten-Änderungen mit unabhängigem Review und Pull Requests, bei denen nach den Prüfungen nur Nachträge kamen (Schritt 1), nach ihrem Stand weiter oben (docs/mitwirken.md des Projekts, „Beiträge annehmen“).
 
 Gleich einfache Pull Requests nach Alter.
 
 **Migrationen nacheinander** (falls das Projekt Migrationen hat): Pull Requests mit Migration gehen einzeln durch, der fertigere zuerst; Pull Requests ohne Migration dürfen dazwischen. Erst nach dem Merge des vorigen holt der nächste `main` per Merge herein und erzeugt seine Migrationen neu, kurz vor seinem eigenen Merge, nach Prüfung und grüner CI, so wie es docs des Projekts unter „Migrationen“ beschreiben (eigene erzeugte Dateien verwerfen, Metadaten auf den Stand von `main`, nie von Hand, dann neu erzeugen). Die Rangliste nennt die Reihenfolge der Pull Requests mit Migration, der Kommentar aus Schritt 3 jedem Autor seinen Platz.
 
-Die Rangliste geht als Tabelle an den Maintainer, bevor der Skill etwas fragt oder an einem Pull Request etwas tut (ein roter Check auf `main` aus Schritt 1 steht über der Tabelle), mit einer Zeile je Pull Request: Platz, Nummer (als Link), worum es geht, Passung, Stand, was noch fehlt, wer gerade prüft, Empfehlung.
-
-- **Passung:** ein Satz, ob es zum Projekt passt, nach den Prüfpunkten von `beitrag-pruefen`, Schritt 1 (Issue und Board, Roadmap und „Bewusst nicht“, Nutzen gegen Last).
-- **Empfehlung:** „mergen: ja“ (gern mit Bedingung: „ja, nach …“) oder „mergen: nein“, mit einem Satz Begründung, für jeden Pull Request, auch auf Platz 6 und 7. Vorläufig, aus Beschreibung, Issue und Diff; ändert Schritt 3 sie, sagt es der Bericht. Bei „nein“ läuft nichts weiter, bis der Maintainer entschieden hat.
+Die Rangliste geht als Tabelle an den Maintainer, bevor der Skill etwas fragt oder an einem Pull Request etwas tut (ein roter Check auf `main` aus Schritt 1 steht über der Tabelle), mit einer Zeile je Pull Request und fünf Spalten: Platz, Nummer (als Link), worum es geht, was noch fehlt (auch „prüft @…“), Empfehlung. Die **Empfehlung** ist „mergen: ja“ (gern „ja, nach …“) oder „mergen: nein“ mit einem Satz, der die Passung nennt (`beitrag-pruefen`, Schritt 1: Issue, Roadmap, Nutzen gegen Last), etwa „ja – passt zu #12, klein, CI grün“. Vorläufig, aus Beschreibung, Issue und Diff; auf Platz 6 und 7 ohne Diff oder aus unserem letzten Kommentar. Ändert Schritt 3 sie, sagt es der Bericht. Bei „nein“ läuft nichts weiter, bis der Maintainer entschieden hat.
 
 Auf Deutsch und in einfachen Worten: Ein Fachbegriff oder Paragraf steht nie allein, sondern mit einem halben Satz, was er bedeutet; was der Maintainer entscheiden muss, steht als konkrete Frage in der Zeile. Darunter nummeriert nur die Fragen, an denen ein Pull Request hängt.
 
@@ -57,7 +52,7 @@ Platz 7 bekommt keinen Agenten, nur einmal eine freundliche Bitte mit Link auf S
 - eigener Worktree und eigene Testumgebung (Skill `checks`), nie die laufende Entwicklungsumgebung der Person
 - nichts posten, pushen oder mergen
 - Fixes in eigenen Commits auf einem lokalen Branch, ein Fehler im Code mit rotem Test (`tdd-review`)
-- **nur Nachträge** (Schritt 1): keine Bitte an den Autor um neue Prüfungen, sondern `main` per Merge hereinholen, Konflikte lösen, Migrationen neu erzeugen (Schritt 2) und nur prüfen, was seit dem geprüften Commit dazukam; unsere Konfliktlösung bekommt ein Review durch einen frischen Agenten (`tdd-review`, Schritt 0)
+- **nur Nachträge** (Schritt 1): keine Bitte an den Autor um neue Prüfungen, sondern `main` per Merge hereinholen, Konflikte lösen, Migrationen neu erzeugen (Schritt 2) und nur prüfen, was seit dem geprüften Commit dazukam; ändert unsere Konfliktlösung Logik, prüft sie ein frischer Agent (`tdd-review`, Schritt 0), Lockfiles, Generiertes und Migrationen nur die CI
 - Bericht mit Befunden, Commits, HEAD und Tree, gelaufenen und übersprungenen Checks und „Red Flag ja/nein“
 
 Mit dem Bericht:
