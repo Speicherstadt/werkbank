@@ -91,7 +91,7 @@ Bevor ein Pull Request ins [Review](#review) geht, egal von wem, beantwortet jem
 3. **Die einfachste und beste Lösung?** Jeder Teil des Diffs dient einem Akzeptanzkriterium oder ist Aufräumen; keine Abstraktion mit einem Nutzer, keine Einstellung auf Vorrat. Ersetzt ein Umbau einen Weg, fällt der alte weg, außer ein benannter Grund spricht dagegen. Befund ist das nur mit konkret benanntem besseren Weg.
 4. **Nach unseren Regeln?** Diese Seite und die Konventionen des Projekts.
 
-**Selbstprüfung:** Beitragende beantworten die vier Fragen vor „Ready for review“ selbst (Skill `beitrag-pruefen`), in einem frischen Agenten oder durch jemand anderen, und posten das Ergebnis als Kommentar. Danach bringen sie auch das unabhängige Review mit. Bei Beitragenden ohne Schreibrecht prüfen wir erst, wenn beides vorliegt. Alle offenen Pull Requests nacheinander arbeitet der Skill `prs-abarbeiten` ab.
+**Selbstprüfung:** Beitragende beantworten die vier Fragen vor „Ready for review“ selbst (Skill `beitrag-pruefen`), in einem frischen Agenten oder durch jemand anderen, und posten das Ergebnis als Kommentar. Danach bringen sie auch das unabhängige Review mit. Bei Beitragenden ohne Schreibrecht prüfen wir erst, wenn beides vorliegt und bis zu ihrem letzten Commit reicht. Fehlt es, bitten wir einmal darum; kommt binnen 14 Tagen nichts, entscheidet der Maintainer, ob wir den Pull Request selbst fertig machen oder schließen. Ausnahmen: Nachbesserungen auf unsere Befunde, eine reine Änderung an Testdaten mit unabhängigem Review und **Nachträge**. Ein Nachtrag ist, was nach dem geprüften Commit nur noch kam: `main` per Merge (auch mit gelösten Konflikten), neu erzeugte Migrationen oder ein kleiner Commit (höchstens 20 geänderte Zeilen, ohne neues Thema und ohne anderen Ansatz). Dann gelten beide Prüfungen weiter; den Nachtrag prüfen wir selbst, und einen Konflikt mit `main` lösen wir selbst, statt neue Prüfungen zu verlangen. Alle offenen Pull Requests nacheinander arbeitet der Skill `prs-abarbeiten` ab, auch die von Collaborators.
 
 ## Review { #review }
 
@@ -102,6 +102,10 @@ Jeder Pull Request mit Code bekommt vor dem Merge ein unabhängiges **TDD-Review
 3. **Red → Green:** Test und Fix als eigene Commits auf den Branch des Pull Requests (im Fork mit „Allow edits by maintainers“, um das wir sonst bitten; ein eigener Pull Request ist der letzte Ausweg). Keine Tests abschwächen, keine Commits von Beitragenden umschreiben.
 4. **Grün:** Lokal gezielt, die volle Suite in der CI. Einen Job neu starten nur bei einem erkannten Fehler der Infrastruktur, höchstens einmal.
 5. **Bericht nach dem Merge:** zwei, drei Sätze, was das Problem war und was sich geändert hat, darunter als Liste PR-Link, Befunde, CI-Stand und was offen bleibt.
+
+### Wer prüft gerade { #wer-prueft-gerade }
+
+Wer einen fremden Pull Request prüft, selbst oder mit einem Agenten, weist ihn sich vorher zu (Assignee, `gh pr edit <nr> --add-assignee @me`). So sieht jeder, dass er schon in Arbeit ist. Ist er schon jemand anderem als dem Autor zugewiesen, prüft niemand parallel, sondern spricht sich zuerst mit dieser Person ab; ruht die Zuweisung seit mehr als zwei Tagen ohne Commit oder Kommentar, darf man nachfragen. Wartet der Pull Request auf den Autor oder gibt man die Prüfung ab, wird die Zuweisung aufgehoben (`--remove-assignee @me`); nach dem Merge bleibt sie stehen. Zuweisen kann nur, wer Schreibrecht hat; wer sein Review selbst mitbringt, braucht es nicht.
 
 ### Runden { #runden }
 
