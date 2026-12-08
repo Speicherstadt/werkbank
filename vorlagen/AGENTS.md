@@ -18,7 +18,7 @@ als Entwurf, dann Selbstprüfung und Review), `beitrag-pruefen` (gewollt, Quelle
 Markdowns), `sicherheit-pruefen` (Lücken mit Angriffstest belegen, parallel zu `tdd-review` oder als Audit),
 `design-pruefen` (Oberfläche gegen `DESIGN.md`, Screenshots und Barrierefreiheit prüfen), `fork-pushen`
 (Push auf den Fork einer anderen Person), `prs-abarbeiten` (alle offenen Pull Requests, vom einfachsten Merge an),
-`issue-schreiben`, `board-pflegen` (das Board auf GitHub), `release`, `fehler-eingrenzen` (Ursache eines Fehlers über
+`issue-schreiben`, `funde-sichten` (ob aus einem Nebenfund ein Issue wird), `board-pflegen` (das Board auf GitHub), `release`, `fehler-eingrenzen` (Ursache eines Fehlers über
 eine rote Prüfung finden) und `vorhaben-klaeren` (einen Plan vor dem Bauen mit der Person durchfragen).
 Aus diesem Projekt: `checks` (alle Prüfungen) <und weitere>; projektspezifische Ergänzungen zu einem Werkbank-Skill
 stehen optional in `projekt.md` in dessen Ordner und bleiben beim Sync erhalten.

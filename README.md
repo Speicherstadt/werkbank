@@ -10,7 +10,7 @@ Entstanden in [Haben](https://github.com/Speicherstadt/haben), wo der Ablauf zue
 
 [![CI](https://github.com/Speicherstadt/werkbank/actions/workflows/ci.yml/badge.svg)](https://github.com/Speicherstadt/werkbank/actions/workflows/ci.yml)
 [![Projekte](https://img.shields.io/badge/Projekte-12%20angeschlossen-3a9a83)](#angeschlossen)
-[![Skills](https://img.shields.io/badge/Skills-13-d0683f)](#skills)
+[![Skills](https://img.shields.io/badge/Skills-14-d0683f)](#skills)
 
 [Warum?](#warum-die-werkbank) •
 [Was drin ist](#was-drin-ist) •
@@ -62,6 +62,7 @@ in einer optionalen `projekt.md` im Ordner eines Werkbank-Skills (bleibt beim Sy
 | --- | --- |
 | `vorhaben-klaeren` | Einen Plan oder Wunsch vor dem Bauen durchfragen, bis keine Entscheidung mehr offen ist |
 | `issue-schreiben` | Ein Issue in der Gliederung des Projekts: Anlass, Stand auf `main`, Vorschlag, Akzeptanzkriterien |
+| `funde-sichten` | Nebenbei Gefundenes sichten: mitnehmen, verwerfen, eigenes Issue oder Sammel-Issue für Kleinigkeiten |
 | `fehler-eingrenzen` | Einen Fehler eingrenzen: erst eine Prüfung, die genau auf ihm rot wird, dann die Ursache |
 | `beitrag` | Eine Änderung als Pull Request einreichen: Branch oder Fork, Commits, Titel, Beschreibung, Screenshots |
 | `beitrag-pruefen` | Einen Pull Request vor dem Review prüfen: gewollt, nach den Quellen richtig, einfachste Lösung, nach den Regeln |
