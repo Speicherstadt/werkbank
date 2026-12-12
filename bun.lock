@@ -37,7 +37,7 @@
 
     "@biomejs/cli-win32-x64": ["@biomejs/cli-win32-x64@2.6.8", "", { "os": "win32", "cpu": "x64" }, "sha512-cD6HvGczZUiAYsY8s2TxxXj2AHFzEdMomvVJfEjzOjBM45nGqIDfBpbtvwGQzDCN8X2yKKk9u1jnDZisT2nxIg=="],
 
-    "@firsttris/checks": ["@firsttris/checks@github:firsttris/workflows#d9787e3", { "dependencies": { "oxc-parser": "^0.156.0" }, "bin": { "checks": "checks/cli.ts" } }, "firsttris-workflows-d9787e3", "sha512-EmgfuXXMz38JgRXx7SL3jrhD82kdzV3gSGjMeyxGZVUtYljrK/77pAXMtS1x9mQpaefVgkRdzQi77YHpr8NfEQ=="],
+    "@firsttris/checks": ["@firsttris/checks@github:firsttris/workflows#4d00e48", { "dependencies": { "oxc-parser": "^0.156.0" }, "bin": { "checks": "checks/cli.ts" } }, "firsttris-workflows-4d00e48", "sha512-OYUIYsO45Axs/XiEwxT9DzpYZxz/8fOixQrAeew1KgBgyo5TBw/rI2MH8lADHWrhREnGH1KD8ySLUBhb1ftukg=="],
 
     "@jridgewell/resolve-uri": ["@jridgewell/resolve-uri@3.1.3", "", {}, "sha512-lhTtjtoEArWBjismtfS761S9Hlyn+nIZqOZVYoZ1Xn82PMNMVnk+jj/NhC4fAXGTs7ydONcJiR5vyQBTMDu27g=="],
 
