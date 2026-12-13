@@ -65,7 +65,8 @@ Der Workflow „PR-Regeln“ aus der Werkbank prüft jeden Pull Request, auch En
 | Skills: Beschreibung höchstens 320 Zeichen, Hauptteil höchstens 1.500 Wörter, jede Datei unter `references/` genannt; `AGENTS.md` nennt jeden Skill | Fehler |
 | Code ohne Änderung in `docs/`, `fix`-Commit ohne Test | Hinweis |
 | Funktion über der Grenze neu oder gewachsen, alte große Datei wächst deutlich, Doku-Seite zu lang | Hinweis |
-| Fachlich heikle Pfade (`heikel`): Merge erst nach „OK“ des Maintainers | Hinweis |
+| Neue oder geänderte Absätze über der Wortgrenze (`absatzWorte`, ab Werk aus) | Hinweis |
+| Fachlich heikle Pfade (`heikel`) oder geänderte Paketversionen (`heiklePakete`, Paketnamen je `package.json`): Merge erst nach „OK“ des Maintainers | Hinweis |
 | Sicherheitsrelevante Pfade (`sicherheit`), Workflows, Container, neue Pakete: Sicherheitsprüfung parallel zum Review | Hinweis |
 | Pull Request von außen: Selbstprüfung und unabhängiges Review mitbringen | Hinweis |
 | Projekt: <eigene Prüfungen in der CI> | |
