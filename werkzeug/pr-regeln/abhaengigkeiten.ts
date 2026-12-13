@@ -52,7 +52,14 @@ export function heiklePaketwechsel(stand: { file: string; before: string | null;
   const vorher = felder(stand.before);
   const nachher = felder(stand.after);
   return namen
-    .filter((name) => FELDER.some((feld) => nachher[feld]?.[name] !== undefined && nachher[feld]?.[name] !== vorher[feld]?.[name]))
+    .filter((name) =>
+      FELDER.some((feld) => {
+        const version = nachher[feld]?.[name];
+        if (version === undefined) return false;
+        const bisher = vorher[feld]?.[name];
+        return bisher === undefined ? !FELDER.some((alt) => vorher[alt]?.[name] === version) : bisher !== version;
+      }),
+    )
     .map((name) => `${name} in ${stand.file}`);
 }
 
