@@ -32,8 +32,8 @@ import {
  *
  * Ohne GITHUB_EVENT_PATH prüft es den Branch vor dem Push (Skill `beitrag`, Schritt 4): HEAD gegen --basis
  * (Standard origin/main, ohne fetch, damit es schnell bleibt), Titel und Beschreibung aus den Argumenten.
- * Ohne --titel bleiben Titel und Beschreibung ungeprüft. Den Hinweis auf Selbstprüfung und Review gibt es
- * lokal nicht, er gilt erst für „Ready for review“.
+ * Ohne --titel bleiben Titel und Beschreibung ungeprüft. Die nötigen Prüfungen stehen
+ * lokal am Ende, getrennt von dem, was vor dem Push zu beheben ist.
  */
 
 type PullRequest = {
@@ -159,6 +159,7 @@ const reports: Report[] = [
 
 if (lokal) {
   for (const { level, message } of reports) console.log(`${level === "error" ? "Fehler" : "Hinweis"}: ${message}`);
+  for (const { message } of reviewHint({ ...pr, draft: false }, files)) console.log(message);
   if (pr.title === null) console.log("Ohne --titel: Titel und Beschreibung nicht geprüft.");
 } else {
   // Annotationen von GitHub Actions: erscheinen an der Prüfung und in der Zusammenfassung des Laufs

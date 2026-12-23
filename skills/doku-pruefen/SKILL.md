@@ -63,7 +63,7 @@ Nicht streichen: Fakten, Zahlen, Paragraphen, Links, Befehle, Front Matter, Warn
 
 ## 7. Melden, beheben, mergen
 
-- Ein Kommentar im PR, auch ohne Befund: je Befund das Zitat, der Beleg und was stattdessen gilt.
+- Im Prüfkommentar (Vorlage in Skill `beitrag`, Schritt 6), auch ohne Befund: je Befund das Zitat, der Beleg und was stattdessen gilt.
 - Befunde selbst beheben, je Befund ein Commit (`docs: …`). Commits des Autors nie umschreiben; bei einem fremden Fork nach Skill `fork-pushen`.
 - Den Doku-Build und die Doku-Prüfungen des Projekts, wenn `docs/` oder die Konfiguration der Doku geändert ist (Skill `checks`).
 - Die Beschreibung des PR nachziehen, wenn Fixes dazukamen.
