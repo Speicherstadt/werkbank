@@ -11,6 +11,13 @@ export const HABEN = konfigurationLesen({
     "^apps/web/src/server/modules/(buchhaltung|umsatzsteuer|elster|jahreserklaerung|auswertungen|lohn|sv-meldungen|ausschuettung|finanzamt|koerperschaft)/",
     "^apps/web/drizzle/",
   ],
+  sicherheit: [
+    "(^|/)Containerfile$",
+    "^apps/web/src/server/functions/(?!.*\\.test\\.)",
+    "^apps/web/src/routes/api/(?!.*\\.test\\.)",
+    "^apps/web/src/server/modules/(api|mcp|instanzwechsel)/(?!.*\\.test\\.)",
+    "^packages/import/src/(?!.*\\.test\\.)",
+  ],
   heiklePakete: { "apps/web/package.json": ["@speicherstadt/gobd-kern"] },
   absatzWorte: 100,
   grosseDateien: ".checks/large-files.txt",

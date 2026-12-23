@@ -61,8 +61,8 @@ describe("pruefen.ts lokal", () => {
     expect(ausgabe).not.toContain("::");
   });
 
-  it("erinnert lokal nicht an Selbstprüfung und Review", () => {
-    expect(pruefen("--basis", "main", "--titel", "Kern: neue Konstante").ausgabe).not.toContain("beitrag-pruefen");
+  it("nennt die nötigen Prüfungen schon vor dem Push, nicht als Hinweis zum Beheben", () => {
+    expect(pruefen("--basis", "main", "--titel", "Kern: neue Konstante").ausgabe).toMatch(/^Vor dem Merge nötig: `beitrag-pruefen`.*`tdd-review`/m);
   });
 });
 
