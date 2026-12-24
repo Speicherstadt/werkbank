@@ -62,7 +62,21 @@ describe("pruefen.ts lokal", () => {
   });
 
   it("nennt die nötigen Prüfungen schon vor dem Push, nicht als Hinweis zum Beheben", () => {
-    expect(pruefen("--basis", "main", "--titel", "Kern: neue Konstante").ausgabe).toMatch(/^Vor dem Merge nötig: `beitrag-pruefen`.*`tdd-review`/m);
+    const { ausgabe } = pruefen("--basis", "main", "--titel", "Kern: neue Konstante");
+    expect(ausgabe).toMatch(/^Vor dem Merge nötig: `beitrag-pruefen`.*`tdd-review`/m);
+    expect(ausgabe).not.toMatch(/^Hinweis: Vor dem Merge/m);
+    expect(ausgabe).not.toContain("sicherheit-pruefen");
+  });
+
+  it("nennt sicherheit-pruefen dort mit, nicht als Hinweis zum Beheben", () => {
+    git("checkout", "-qb", "eingang");
+    datei("apps/web/src/server/functions/neu.ts", "export const neu = 1;\n");
+    git("add", ".");
+    git("commit", "-qm", "feat: Eingang");
+    const { ausgabe } = pruefen("--basis", "main", "--titel", "Kern: neuer Eingang");
+    git("checkout", "-q", "thema");
+    expect(ausgabe).toMatch(/^Sicherheitsrelevant \(apps\/web\/src\/server\/functions\/neu\.ts\).*`sicherheit-pruefen`/m);
+    expect(ausgabe).not.toMatch(/^Hinweis: Sicherheitsrelevant/m);
   });
 });
 
