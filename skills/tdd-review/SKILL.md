@@ -40,9 +40,9 @@ Unabhängig ist, wer den Code nicht selbst geschrieben hat. Gemeint ist der Agen
   - Beleg im Finding („ungetestet“) ist die rote Ausgabe mit der Probeänderung. Danach die Probeänderung zurücksetzen.
 - Bleibt der Test zu einem vermuteten Fehler grün, wird bei der Gegenprobe schon ein vorhandener Test rot oder lässt sich der Verdacht nicht testen, wird er verworfen (höchstens als Notiz unter „Nicht belegt“).
 
-## 3. Findings in den PR posten
+## 3. Findings melden
 
-- Im Prüfkommentar (Vorlage in Skill `beitrag`, Schritt 6): je Finding Titel, Datei/Zeile, Testname, Ausgabe des roten Tests, kurze Erklärung; dazu die verworfenen Verdachte in je einem Satz.
+- Im Prüfkommentar (Vorlage in Skill `beitrag`, Schritt 6; als Subagent nur zurückgeben): je Finding Titel, Datei/Zeile, Testname, Ausgabe des roten Tests, kurze Erklärung; dazu die verworfenen Verdachte in je einem Satz.
 - Keine Findings: das dort vermerken und weiter mit Schritt 5.
 - Sprache Deutsch.
 
@@ -65,7 +65,7 @@ Unabhängig ist, wer den Code nicht selbst geschrieben hat. Gemeint ist der Agen
 
 - Die CI prüft die volle Suite; ohne grüne CI ist das Review nicht fertig. Auf Entwürfen läuft sie nicht: Dann ist der PR vor dem Merge auf „Ready for review“ zu setzen, nur auf Freigabe der Person.
 - Die CI-Checks des PR abwarten. Bei roten Checks nach docs/mitwirken.md des Projekts, „Review“: Log des Jobs einmal lesen (`gh run view <id> --log-failed` oder in der Web-Oberfläche), nur die fehlgeschlagenen Tests lokal wiederholen, beheben, einmal pushen. Keinen Test überspringen, keinen leeren Commit und keinen Neustart, um grün zu bekommen.
-- Zum Abschluss dort nachtragen: welche Findings behoben sind, welche Tests neu sind, Stand der Checks. Dazu ein Satz: Geprüft ist, ob der Code tut, was er soll; ob Ansatz und Datenmodell gewollt sind und dem Beschluss im Issue folgen, prüft `beitrag-pruefen`.
+- Zum Abschluss im Prüfkommentar: welche Findings behoben sind, welche Tests neu sind, Stand der Checks. Dazu ein Satz: Geprüft ist, ob der Code tut, was er soll; ob Ansatz und Datenmodell gewollt sind und dem Beschluss im Issue folgen, prüft `beitrag-pruefen`.
 
 ## Wie viele Runden
 

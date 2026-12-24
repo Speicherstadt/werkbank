@@ -16,6 +16,8 @@ Teil von Skill `beitrag`. Alle Prüfungen eines Pull Requests stehen in **einem*
 ### <weitere Prüfung>
 
 ### Nachtrag bis <Commit>   <was sich seit der Prüfung geändert hat, wer es geprüft hat>
+
+<KI-Kennzeichnung, wenn ein Agent beteiligt war>
 ```
 
 - **Zeilen:** alles, was nach docs/mitwirken.md des Projekts nötig ist oder „PR-Regeln“ nennt. Trifft es nicht zu, steht der Grund in der Zeile, die Prüfung entfällt.

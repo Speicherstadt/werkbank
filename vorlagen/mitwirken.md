@@ -62,6 +62,7 @@ Die Regeln für Agenten stehen in [`AGENTS.md`](../AGENTS.md), die Schritte für
 | Markdown, `docs/`, `mkdocs.yml`, `LICENSE` | [Doku-Prüfung](#doku-pruefung) (`doku-pruefen`) |
 | Eingänge von außen, Rechte, Geheimnisse, neue Abhängigkeiten, Workflows, Container oder Pfade aus `sicherheit` in `.github/werkbank.json` | Sicherheitsprüfung (`sicherheit-pruefen`), ein Befund nur mit Angriffstest |
 | sichtbar die Oberfläche | Bilder vorher und nachher, Design-Prüfung (`design-pruefen`, Modus PR-Prüfung) |
+| fachlich Heikles | Quelle und Gegenrechnung, „OK“ des Maintainers ([Wer mergt was](#wer-mergt-was)) |
 
 - Zuerst läuft die Selbstprüfung, dann die übrigen nebeneinander, jede durch jemanden, der nicht mitgeschrieben hat, oder in einem frischen Agenten.
 - Alle Ergebnisse stehen in einem Kommentar (Vorlage im Skill `beitrag`). Trifft eine Zeile nur dem Pfad nach zu, genügt dort „nicht nötig, weil …“.

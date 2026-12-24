@@ -135,6 +135,16 @@ const functionChanges = files
 const manifests = files.filter((file) => /(^|\/)package\.json$/.test(file)).map(changedContent);
 const neuePakete = neueAbhaengigkeiten(manifests);
 
+// Nötige Prüfungen: lokal getrennt von dem, was vor dem Push zu beheben ist, im Workflow bei den Hinweisen
+const pruefungen: Report[] = [
+  ...reviewHint(lokal ? { ...pr, draft: false } : pr, files),
+  ...sicherheitHint(
+    pr,
+    files,
+    neuePakete.map(({ name }) => name),
+    k,
+  ),
+];
 const reports: Report[] = [
   ...(isBot(pr.user) || pr.title === null ? [] : [...checkTitle(pr.title), ...checkTitleIssues(pr.title, pr.body), ...checkBody(pr.body)]),
   ...hints(files, subjects, k),
@@ -142,24 +152,18 @@ const reports: Report[] = [
   ...docPageHints(docPages, k),
   ...absatzHinweise(docChanges, k.absatzWorte),
   ...functionLengthHints(functionChanges, k),
-  ...reviewHint(pr, files),
+  ...(lokal ? [] : pruefungen),
   ...heikelHint(
     files,
     k,
     manifests.flatMap((stand) => heiklePaketwechsel(stand, k)),
-  ),
-  ...sicherheitHint(
-    pr,
-    files,
-    neuePakete.map(({ name }) => name),
-    k,
   ),
   ...abhaengigkeitHinweise(neuePakete, pr.body, isBot(pr.user) || pr.title === null, k),
 ];
 
 if (lokal) {
   for (const { level, message } of reports) console.log(`${level === "error" ? "Fehler" : "Hinweis"}: ${message}`);
-  for (const { message } of reviewHint({ ...pr, draft: false }, files)) console.log(message);
+  for (const { message } of pruefungen) console.log(message);
   if (pr.title === null) console.log("Ohne --titel: Titel und Beschreibung nicht geprüft.");
 } else {
   // Annotationen von GitHub Actions: erscheinen an der Prüfung und in der Zusammenfassung des Laufs
