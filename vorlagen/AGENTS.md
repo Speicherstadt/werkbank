@@ -42,7 +42,7 @@ stehen optional in `projekt.md` in dessen Ordner und bleiben beim Sync erhalten.
 - Issues mit `Umgesetzt #…` oder `Refs #…`, nie `Closes`/`Fixes`.
 - Prüfungen grün vor jedem Push (Skill `checks`), übersprungene Tests nennen; danach die CI prüfen.
 - Die Beschreibung des Pull Requests wird die Squash-Nachricht: bei jedem Push nachziehen, der etwas daran ändert.
-- Vor dem Merge alle nötigen Prüfungen, je durch einen eigenen Agenten (`docs/mitwirken.md`, „Welche Prüfungen nötig sind“).
+- Vor dem Merge alle nötigen Prüfungen, durch Agenten, die nicht mitgeschrieben haben (`docs/mitwirken.md`, „Welche Prüfungen nötig sind“).
 
 ## Arbeitsweise
 

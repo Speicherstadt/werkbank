@@ -184,7 +184,7 @@ export function sicherheitHint(pr: { user: { login: string; type?: string } }, f
   return [
     {
       level: "warning",
-      message: `Sicherheitsrelevant (${beispiele}): parallel zu \`tdd-review\` prüft ein frischer Agent mit \`sicherheit-pruefen\`; trifft das nur dem Pfad nach zu, genügt im Prüfkommentar „nicht nötig, weil …“ (docs/mitwirken.md, Review).`,
+      message: `Sicherheitsrelevant (${beispiele}): zusätzlich zu \`tdd-review\` ist \`sicherheit-pruefen\` nötig; trifft das nur dem Pfad nach zu, genügt im Prüfkommentar „nicht nötig, weil …“ (docs/mitwirken.md, Review).`,
     },
   ];
 }

@@ -14,8 +14,9 @@ export const HABEN = konfigurationLesen({
   sicherheit: [
     "(^|/)Containerfile$",
     "^apps/web/src/server/functions/(?!.*\\.test\\.)",
-    "^apps/web/src/routes/api/(?!.*\\.test\\.)",
-    "^apps/web/src/server/modules/(api|mcp|instanzwechsel)/(?!.*\\.test\\.)",
+    "^apps/web/src/routes/(api|oauth|sso|\\[\\.\\]well-known)/(?!.*\\.test\\.)",
+    "^apps/web/src/server/modules/(api|carddav|mcp|instanzwechsel)/(?!.*\\.test\\.)",
+    "^apps/firmenportal/src/(?!.*\\.test\\.)",
     "^packages/import/src/(?!.*\\.test\\.)",
   ],
   heiklePakete: { "apps/web/package.json": ["@speicherstadt/gobd-kern"] },
