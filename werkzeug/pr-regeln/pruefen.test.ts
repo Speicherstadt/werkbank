@@ -80,6 +80,40 @@ describe("pruefen.ts lokal", () => {
   });
 });
 
+describe("pruefen.ts im Workflow", () => {
+  const lauf = (pr: { draft: boolean; author_association: string }) => {
+    git("checkout", "-qB", "workflow", "main");
+    datei("apps/web/src/server/functions/neu.ts", "export const neu = 1;\n");
+    git("add", "apps");
+    git("commit", "-qm", "feat: Eingang");
+    const sha = (stand: string) => execFileSync("git", ["rev-parse", stand], { cwd: repo, encoding: "utf8" }).trim();
+    const ereignis = join(repo, ".git", "ereignis.json");
+    writeFileSync(
+      ereignis,
+      JSON.stringify({
+        pull_request: { number: 1, title: "Kern: Eingang", body: "", user: { login: "fremd" }, base: { sha: sha("main") }, head: { sha: sha("HEAD") }, ...pr },
+      }),
+    );
+    git("checkout", "-q", "thema");
+    return spawnSync("bun", [SKRIPT], { cwd: repo, encoding: "utf8", env: { ...process.env, GITHUB_EVENT_PATH: ereignis, PR_REGELN_ERGEBNIS: "" } }).stdout;
+  };
+
+  it("nennt von außen die nötigen Prüfungen und die Sicherheitsprüfung", () => {
+    const ausgabe = lauf({ draft: false, author_association: "CONTRIBUTOR" });
+    expect(ausgabe).toContain("::warning title=PR-Regeln::Vor dem Merge nötig");
+    expect(ausgabe).toContain("::warning title=PR-Regeln::Sicherheitsrelevant");
+  });
+
+  it.each([
+    { draft: true, author_association: "CONTRIBUTOR" },
+    { draft: false, author_association: "COLLABORATOR" },
+  ])("nennt bei Entwurf oder Schreibrecht nur die Sicherheitsprüfung: %o", (pr) => {
+    const ausgabe = lauf(pr);
+    expect(ausgabe).not.toContain("Vor dem Merge nötig");
+    expect(ausgabe).toContain("::warning title=PR-Regeln::Sicherheitsrelevant");
+  });
+});
+
 describe("pruefen.ts: lange Seiten der Doku", () => {
   // Absätze zu zehn Wörtern, damit nur die Länge der Seite zählt, nicht der Hinweis auf lange Absätze
   const woerter = (n: number) => `${Array.from({ length: Math.ceil(n / 10) }, (_, i) => "wort ".repeat(Math.min(10, n - i * 10))).join("\n\n")}\n`;
