@@ -9,7 +9,7 @@ Ein unabhängiger Reviewer prüft einen Pull Request und meldet **nur Fehler, di
 
 ## 0. Wer reviewt?
 
-Zeigt `git diff --name-only origin/main...<branch>` nur Markdown (und die Konfiguration der Doku), gilt Skill `doku-pruefen` statt dieses Skills. Ändert der PR Code und Markdown, prüft dieser Skill nur den Code; für die Markdown-Dateien zugleich einen frischen Agenten oder Subagenten mit `doku-pruefen`, PR-Nummer und Branch starten. Bei sicherheitsrelevantem Code (`sicherheit-pruefen`, Schritt 0) startet ebenso parallel ein frischer Agent mit `sicherheit-pruefen`. Gemergt wird erst, wenn alle fertig sind (Schritt 6).
+Zeigt `git diff --name-only origin/main...<branch>` nur Markdown (und die Konfiguration der Doku), gilt Skill `doku-pruefen` statt dieses Skills. Ändert der PR Code und Markdown, prüft dieser Skill nur den Code; für die Markdown-Dateien gilt zusätzlich `doku-pruefen`, bei sicherheitsrelevantem Code `sicherheit-pruefen` (Schritt 0 dort). Ein unabhängiger Prüfer darf mehrere übernehmen; schneller sind frische Agenten nebeneinander, je mit PR-Nummer und Branch. Gemergt wird erst, wenn alle fertig sind (Schritt 6).
 
 Wer mit Schreibrecht einen fremden PR reviewt, weist ihn sich vorher zu (`gh pr edit <nr> --add-assignee @me`); ist er schon jemand anderem als dem Autor und sich selbst zugewiesen, erst fragen (docs/mitwirken.md des Projekts, „Wer prüft gerade“).
 
