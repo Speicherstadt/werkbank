@@ -1,12 +1,12 @@
 import { execFileSync } from "node:child_process";
-import { issueLesen, kommentieren, schliessen } from "./github.ts";
-import { istFertigeVersion, kommentar, prNummer, releaseEnde, verweise, vorigeFertigeVersion, zuSchliessen } from "./regel.ts";
+import { beschreibungBeimMerge, gibtEsNicht, issueLesen, kommentieren, releasesLesen, schliessen } from "./github.ts";
+import { istFertigeVersion, kommentar, prNummer, type Release, releaseEnde, verweise, vorigeFertigeVersion, zuSchliessen } from "./regel.ts";
 
 /*
- * Schließt beim Release einer fertigen Version alle Issues, die seit der vorigen fertigen Version mit
- * `Umgesetzt #…` gemergt wurden, mit einem Kommentar (wiederverwendbarer Workflow issues-schliessen.yml). Zählt auch ein `Refs`,
- * das erst nach dem Merge in der Beschreibung zu `Umgesetzt` wurde. Ein Release Candidate
- * schließt nichts. Das Board schiebt geschlossene Karten selbst nach „Erledigt“.
+ * Schließt beim Release einer fertigen Version alle Issues, die seit der vorigen veröffentlichten fertigen Version
+ * mit `Umgesetzt #…` gemergt wurden, mit einem Kommentar (wiederverwendbarer Workflow issues-schliessen.yml). Zählt
+ * auch, was nur in der Beschreibung des Pull Requests steht (zuSchliessen). Ein Release Candidate schließt nichts.
+ * Das Board schiebt geschlossene Karten selbst nach „Erledigt“.
  *
  *   bun werkzeug/board/release.ts v0.7.0            schließt (GITHUB_TOKEN mit issues: write)
  *   bun werkzeug/board/release.ts v0.7.0 --probe    zeigt nur, was geschlossen würde (auch vor dem Tag gegen origin/main/HEAD)
@@ -22,9 +22,30 @@ if (!tag || !istFertigeVersion(tag)) {
   process.exit(0);
 }
 
-const git = (...args: string[]) => execFileSync("git", args, { encoding: "utf8" });
+const grund = (fehler: unknown) => (fehler instanceof Error ? fehler.message : fehler);
+
+/**
+ * Ein Fehler bei einem Pull Request oder Issue hält die übrigen nicht auf. Der Lauf endet aber rot, damit ihn jemand
+ * neu startet: Das nächste Release sieht diese Commits nicht mehr. Gibt es die Nummer nicht, änderte ein neuer Lauf nichts.
+ */
+function melden(was: string, fehler: unknown): void {
+  if (!probe && !gibtEsNicht(fehler)) process.exitCode = 1;
+  console.log(`${was} (${grund(fehler)})`);
+}
+
+// Ohne `maxBuffer` bricht execFileSync bei 1 MB ab; die Nachrichten vieler Squash-Commits sind zusammen größer
+const git = (...args: string[]) => execFileSync("git", args, { encoding: "utf8", maxBuffer: Number.POSITIVE_INFINITY });
 const tags = git("tag", "--list", "v*").split("\n").filter(Boolean);
-const vorher = vorigeFertigeVersion(tags, tag);
+// Ohne die Releases bliebe ein gescheitertes dazwischen unbemerkt, und seine Issues blieben für immer offen. Darum
+// bricht der Lauf ab, bevor er etwas schließt, und lässt sich neu starten. `--probe` ändert nichts und läuft weiter.
+let releases: Release[] = [];
+try {
+  releases = await releasesLesen(token, repo);
+} catch (fehler) {
+  if (!probe) throw fehler;
+  console.log(`Releases nicht lesbar, verglichen wird ab dem vorigen Tag (${grund(fehler)})`);
+}
+const vorher = vorigeFertigeVersion(tags, tag, releases);
 if (!vorher) {
   console.log(`Issues schließen: keine fertige Version vor ${tag}, nichts zu tun`);
   process.exit(0);
@@ -35,19 +56,25 @@ const ende = releaseEnde(tag, tags, probe, refs);
 const commits = git("log", "--format=%B%x00", `${vorher}..${ende}`)
   .split("\0")
   .map((nachricht) => nachricht.trim());
-// Heutige Beschreibung der Pull Requests, deren Commit nur `Refs` hat: ein nach dem Merge gesetztes `Umgesetzt`
-// steht nicht im Commit (zuSchliessen). Scheitert das Lesen, zählt wie bisher nur der Commit.
-const beschreibungen = new Map<number, string>();
+// Beschreibung der Pull Requests: Nicht jedes `Umgesetzt` steht im Commit (zuSchliessen, dort auch, welche Fassung
+// gilt). Nur ein gemergter zählt: Die Nummer am Ende des Titels kann auch ein Issue oder ein fremder Pull Request sein.
+const heute = new Map<number, string>();
+const beimMerge = new Map<number, string>();
 for (const nachricht of commits) {
   const pr = prNummer(nachricht);
-  if (pr === null || verweise(nachricht).refs.length === 0) continue;
+  const { refs, umgesetzt } = verweise(nachricht);
+  // Nennt der Commit nur `Umgesetzt`, trägt die Beschreibung nichts mehr bei
+  if (pr === null || (refs.length === 0 && umgesetzt.length > 0)) continue;
   try {
-    beschreibungen.set(pr, (await issueLesen(token, repo, pr)).body ?? "");
+    const gelesen = await issueLesen(token, repo, pr);
+    if (!gelesen.pull_request?.merged_at) continue;
+    if (refs.length === 0) beimMerge.set(pr, await beschreibungBeimMerge(token, repo, pr));
+    else heute.set(pr, gelesen.body ?? "");
   } catch (fehler) {
-    console.log(`#${pr}: Beschreibung nicht lesbar, es zählt nur der Commit (${fehler instanceof Error ? fehler.message : fehler})`);
+    melden(`#${pr}: Beschreibung nicht lesbar, es zählt nur der Commit`, fehler);
   }
 }
-const liste = zuSchliessen(commits.filter(Boolean), beschreibungen);
+const liste = zuSchliessen(commits.filter(Boolean), heute, beimMerge);
 console.log(`Issues schließen: ${liste.size} umgesetzt zwischen ${vorher} und ${ende === tag ? tag : `${tag} (${ende})`}`);
 
 for (const [issue, prs] of liste) {
@@ -55,12 +82,16 @@ for (const [issue, prs] of liste) {
     console.log(`#${issue} (aus ${prs.map((pr) => `#${pr}`).join(", ") || "ohne PR-Nummer"})`);
     continue;
   }
-  const stand = await issueLesen(token, repo, issue);
-  if (stand.pull_request || stand.state !== "open") {
-    console.log(`#${issue}: ${stand.pull_request ? "ist ein Pull Request" : "schon geschlossen"}, bleibt`);
-    continue;
+  try {
+    const stand = await issueLesen(token, repo, issue);
+    if (stand.pull_request || stand.state !== "open") {
+      console.log(`#${issue}: ${stand.pull_request ? "ist ein Pull Request" : "schon geschlossen"}, bleibt`);
+      continue;
+    }
+    await kommentieren(token, repo, issue, kommentar(repo, tag, issue, prs));
+    await schliessen(token, repo, issue);
+    console.log(`#${issue}: geschlossen`);
+  } catch (fehler) {
+    melden(`#${issue}: nicht geschlossen`, fehler);
   }
-  await kommentieren(token, repo, issue, kommentar(repo, tag, issue, prs));
-  await schliessen(token, repo, issue);
-  console.log(`#${issue}: geschlossen`);
 }

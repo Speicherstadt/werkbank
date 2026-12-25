@@ -1,4 +1,4 @@
-import type { Status } from "./regel.ts";
+import type { Release, Status } from "./regel.ts";
 
 /*
  * Zugriff auf GitHub für das Board: GraphQL für das Project (Token PROJECT_TOKEN, klassisches Token mit Scope
@@ -17,7 +17,9 @@ async function holen(token: string, url: string, init: RequestInit = {}): Promis
       "user-agent": "werkbank-board",
     },
   });
-  if (!antwort.ok) throw new Error(`GitHub ${init.method ?? "GET"} ${url.slice(API.length)}: ${antwort.status} ${await antwort.text()}`);
+  if (!antwort.ok) {
+    throw new Error(`GitHub ${init.method ?? "GET"} ${url.slice(API.length)}: ${antwort.status} ${await antwort.text()}`, { cause: antwort.status });
+  }
   return antwort;
 }
 
@@ -137,9 +139,42 @@ export async function statusLesen(token: string, itemId: string): Promise<string
   return daten.node?.fieldValueByName?.name ?? null;
 }
 
+/** Gibt es das Issue nicht (404) oder nicht mehr (410)? Dann hilft auch ein neuer Lauf nicht */
+export function gibtEsNicht(fehler: unknown): boolean {
+  return fehler instanceof Error && (fehler.cause === 404 || fehler.cause === 410);
+}
+
 /** REST für Issues mit GITHUB_TOKEN: Kommentar schreiben und als erledigt schließen */
 export async function issueLesen(token: string, repo: string, nummer: number) {
-  return anfrage<{ state: string; body?: string | null; pull_request?: unknown }>(token, `/repos/${repo}/issues/${nummer}`);
+  return anfrage<{ state: string; body?: string | null; pull_request?: { merged_at: string | null } }>(token, `/repos/${repo}/issues/${nummer}`);
+}
+
+/**
+ * Beschreibung eines gemergten Pull Requests, wie sie beim Merge war. GitHub nennt die Bearbeitungen von der neuesten
+ * an, die erste Fassung eingeschlossen, und `diff` ist trotz des Namens der ganze Text; ohne Bearbeitung gibt es keine.
+ *
+ * GitHub hebt höchstens 100 Fassungen auf, die erste und die 99 neuesten
+ * (https://docs.github.com/en/communities/moderating-comments-and-conversations/tracking-changes-in-a-comment). Genügend
+ * Bearbeitungen nach dem Merge verdrängen also die Fassung beim Merge, und vor ihm bleibt nur die erste. Die darf dann
+ * nicht zählen, sonst käme ein vor dem Merge entferntes `Umgesetzt` zurück. Gelöschte Fassungen haben kein `diff`.
+ */
+export async function beschreibungBeimMerge(token: string, repo: string, nummer: number): Promise<string> {
+  const [owner, name] = repo.split("/");
+  const daten = await graphql<{
+    repository: { pullRequest: { body: string; mergedAt: string; userContentEdits: { nodes: { editedAt: string; diff: string | null }[] } } };
+  }>(
+    token,
+    `query($owner: String!, $name: String!, $number: Int!) {
+      repository(owner: $owner, name: $name) { pullRequest(number: $number) {
+        body mergedAt userContentEdits(last: 100) { nodes { editedAt diff } } } } }`,
+    { owner, name, number: nummer },
+  );
+  const { body, mergedAt, userContentEdits } = daten.repository.pullRequest;
+  if (userContentEdits.nodes.length === 0) return body;
+  const stelle = userContentEdits.nodes.findIndex((fassung) => new Date(fassung.editedAt) <= new Date(mergedAt));
+  const text = userContentEdits.nodes[stelle]?.diff;
+  if (stelle === 99 || typeof text !== "string") throw new Error("Fassung beim Merge fehlt im Verlauf, bitte von Hand prüfen");
+  return text;
 }
 
 export async function kommentieren(token: string, repo: string, nummer: number, text: string): Promise<void> {
@@ -151,6 +186,11 @@ export async function schliessen(token: string, repo: string, nummer: number): P
     method: "PATCH",
     body: JSON.stringify({ state: "closed", state_reason: "completed" }),
   });
+}
+
+/** Alle Releases; Entwürfe nennt GitHub nur mit Schreibrecht */
+export async function releasesLesen(token: string, repo: string): Promise<Release[]> {
+  return alleSeiten<Release>(token, `/repos/${repo}/releases?per_page=100`);
 }
 
 /* Übernehmen und Freigeben (befehl.ts, erinnerung.ts), REST mit GITHUB_TOKEN */

@@ -87,8 +87,16 @@ export function istFertigeVersion(tag: string): boolean {
   return FERTIG.test(tag);
 }
 
-/** Die fertige Version vor `tag`, gegen die gezählt wird; ohne sie gibt es nichts zu schließen */
-export function vorigeFertigeVersion(tags: string[], tag: string): string | null {
+/** Release auf GitHub, wie es die API nennt */
+export type Release = { tag_name: string; draft: boolean; prerelease: boolean };
+
+/**
+ * Die fertige Version vor `tag`, gegen die gezählt wird; ohne sie gibt es nichts zu schließen. Es ist die letzte
+ * veröffentlichte (kein Entwurf, kein Prerelease): Ein gescheitertes Release hinterlässt nur seinen Tag, seine
+ * Issues schließt das nächste. Ist davor nichts veröffentlicht, etwa in einem Projekt ohne Releases auf GitHub,
+ * gilt der vorige Tag.
+ */
+export function vorigeFertigeVersion(tags: string[], tag: string, releases: readonly Release[] = []): string | null {
   const zahl = (t: string) => (FERTIG.exec(t)?.slice(1) ?? []).map(Number);
   const kleiner = (a: number[], b: number[]) => {
     for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] < b[i];
@@ -97,7 +105,8 @@ export function vorigeFertigeVersion(tags: string[], tag: string): string | null
   const aktuell = zahl(tag);
   const vorher = tags.filter((t) => istFertigeVersion(t) && kleiner(zahl(t), aktuell));
   vorher.sort((a, b) => (kleiner(zahl(a), zahl(b)) ? -1 : 1));
-  return vorher.at(-1) ?? null;
+  const veroeffentlicht = new Set(releases.filter((r) => !r.draft && !r.prerelease).map((r) => r.tag_name));
+  return vorher.findLast((t) => veroeffentlicht.has(t)) ?? vorher.at(-1) ?? null;
 }
 
 /** Ziel-Revision für `git log`: existiert der Tag oder läuft es scharf, dieser Tag; bei `--probe` vor dem Tag `origin/main` bzw. `HEAD` */
@@ -114,19 +123,29 @@ export function prNummer(nachricht: string): number | null {
 
 /**
  * Issues, die ein Release schließt, mit den Pull Requests, die sie umgesetzt haben. Die Nachricht eines
- * Squash-Commits auf main ist die PR-Beschreibung, ihre erste Zeile endet mit „(#PR)“.
+ * Squash-Commits auf main ist in der Regel die PR-Beschreibung, ihre erste Zeile endet mit „(#PR)“.
  *
- * `beschreibungen` sind die heutigen Beschreibungen dieser Pull Requests. Wer `Refs #…` erst nach dem Merge zu
- * `Umgesetzt #…` macht, ändert den Commit nicht mehr; mit der heutigen Beschreibung zählt es trotzdem. Nur ein
- * Issue, das der Commit schon mit `Refs` nennt, kann so umgesetzt werden: Ein später ergänztes Issue schließt nichts.
+ * Auch das `Umgesetzt #…` aus den Beschreibungen dieser Pull Requests zählt, in zwei Fällen:
+ * - Der Commit nennt das Issue mit `Refs`. Hier gilt die Beschreibung von `heute`: Wer `Refs` erst nach dem Merge zu
+ *   `Umgesetzt` macht, ändert den Commit nicht mehr.
+ * - Der Commit nennt gar kein Issue mit `Refs` oder `Umgesetzt`, die Beschreibung kam beim Squash also nicht hinein.
+ *   Hier gilt ihre Fassung `beimMerge`, sonst könnte ihr Autor auch ohne Schreibrecht danach beliebige Issues
+ *   schließen lassen.
+ * Ein erst nach dem Merge ergänztes Issue schließt so in keinem Fall etwas.
  */
-export function zuSchliessen(commits: string[], beschreibungen: ReadonlyMap<number, string> = new Map()): Map<number, number[]> {
+export function zuSchliessen(
+  commits: string[],
+  heute: ReadonlyMap<number, string> = new Map(),
+  beimMerge: ReadonlyMap<number, string> = new Map(),
+): Map<number, number[]> {
   const ergebnis = new Map<number, number[]>();
   for (const nachricht of commits) {
     const pr = prNummer(nachricht);
     const imCommit = verweise(nachricht);
-    const heute = pr === null ? [] : verweise(beschreibungen.get(pr) ?? "").umgesetzt.filter((issue) => imCommit.refs.includes(issue));
-    for (const issue of new Set([...imCommit.umgesetzt, ...heute])) {
+    const alle = imCommit.refs.length === 0 && imCommit.umgesetzt.length === 0;
+    const beschreibung = pr === null ? "" : ((alle ? beimMerge : heute).get(pr) ?? "");
+    const ausPr = verweise(beschreibung).umgesetzt.filter((issue) => alle || imCommit.refs.includes(issue));
+    for (const issue of new Set([...imCommit.umgesetzt, ...ausPr])) {
       const prs = ergebnis.get(issue) ?? [];
       if (pr !== null && !prs.includes(pr)) prs.push(pr);
       ergebnis.set(issue, prs);
