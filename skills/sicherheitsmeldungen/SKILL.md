@@ -44,7 +44,7 @@ Bei vielen Meldungen auf Subagenten verteilen, die nur lesen. Die Liste geht nac
 - Steckt die Ursache in einem gemeinsamen Paket, dort beheben und alle Projekte nachziehen, die es nutzen.
 - Fachlich heikle Fixes und Grundsatzfragen legt der Skill mit Empfehlung vor, statt sie zu erzwingen.
 
-Test und Fix werden erst mit dem Advisory öffentlich (`sicherheit-pruefen`, Schritt 5). Nur auf ausdrückliche Anweisung des Maintainers geht ein Fix vorher als gewöhnlicher Pull Request auf `main`; vorher sagen, dass die Lücke damit bis zum Release für jeden erkennbar ist. Dann: Titel und Beschreibung sagen, was jetzt gilt, nicht wie der Angriff ging, ohne GHSA-Nummer; alle Fixes gesammelt und erst, wenn sie fertig geprüft sind, danach gleich das Release.
+Test und Fix bleiben bis zum Release privat (`sicherheit-pruefen`, Schritt 5): Der Maintainer mergt sie erst unmittelbar davor aus dem privaten Fork, das Advisory folgt gleich danach (Schritt 4). Nur auf ausdrückliche Anweisung des Maintainers geht ein Fix vorher als gewöhnlicher Pull Request auf `main`; vorher sagen, dass die Lücke damit bis zum Release für jeden erkennbar ist. Dann: Titel und Beschreibung sagen, was jetzt gilt, nicht wie der Angriff ging, ohne GHSA-Nummer; alle Fixes gesammelt und erst, wenn sie fertig geprüft sind, danach gleich das Release.
 
 ## 4. Veröffentlichen
 
