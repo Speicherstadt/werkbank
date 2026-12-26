@@ -72,6 +72,7 @@ in einer optionalen `projekt.md` im Ordner eines Werkbank-Skills (bleibt beim Sy
 | `design-pruefen` | Oberfläche mit zwei getrennten Sichten prüfen: UX-Kritik und technische Prüfung |
 | `fork-pushen` | Eigene Commits sicher auf den Fork einer anderen Person pushen |
 | `prs-abarbeiten` | Offene Pull Requests als Maintainer nacheinander abarbeiten, vom einfachsten Merge an |
+| `sicherheitsmeldungen` | Private Sicherheitsmeldungen (Security Advisories) finden, prüfen, beheben und veröffentlichen |
 | `board-pflegen` | Neue Issues einordnen, offene Gespräche und Übernahme-Wünsche finden, Karten aufräumen |
 | `release` | Eine neue Version veröffentlichen und prüfen, dass Artefakte, Release und geschlossene Issues stimmen |
 
