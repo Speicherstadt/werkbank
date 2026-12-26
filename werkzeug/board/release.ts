@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { issueLesen, istCollaborator, kommentieren, schliessen } from "./github.ts";
+import { hatSchreibrecht, issueLesen, kommentieren, schliessen } from "./github.ts";
 import { heutigeBeschreibungen, istFertigeVersion, kommentar, releaseEnde, vorigeFertigeVersion, zuSchliessen } from "./regel.ts";
 
 /*
@@ -40,7 +40,7 @@ const commits = git("log", "--format=%B%x00", `${vorher}..${ende}`)
 const beschreibungen = await heutigeBeschreibungen(
   commits,
   (pr) => issueLesen(token, repo, pr),
-  (person) => istCollaborator(token, repo, person),
+  (person) => hatSchreibrecht(token, repo, person),
   console.log,
 );
 const liste = zuSchliessen(commits.filter(Boolean), beschreibungen);
