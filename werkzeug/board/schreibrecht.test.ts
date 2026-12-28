@@ -34,6 +34,7 @@ describe("release.ts: nachträgliches Umgesetzt", () => {
 
   afterEach(() => {
     process.argv = argv;
+    process.exitCode = 0;
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
@@ -47,7 +48,9 @@ describe("release.ts: nachträgliches Umgesetzt", () => {
     vi.spyOn(console, "log").mockImplementation((text) => void log.push(text));
     vi.stubGlobal("fetch", async (eingabe: string, init: RequestInit = {}) => {
       const was = `${init.method ?? "GET"} ${new URL(eingabe).pathname}`;
-      if (was === "GET /repos/o/r/issues/1") return Response.json({ state: "closed", body: "Umgesetzt #10", user: { login: "autor" }, pull_request: {} });
+      if (was === "GET /repos/o/r/issues/1")
+        return Response.json({ state: "closed", body: "Umgesetzt #10", user: { login: "autor" }, pull_request: { merged_at: "2026-12-10T12:00:00Z" } });
+      if (was === "GET /repos/o/r/releases") return Response.json([]);
       if (was === "GET /repos/o/r/collaborators/autor/permission") return recht;
       // Auch wer nur lesen darf, ist hier Collaborator
       if (was === "GET /repos/o/r/collaborators/autor") return new Response(null, { status: 204 });
@@ -75,9 +78,10 @@ describe("release.ts: nachträgliches Umgesetzt", () => {
     expect(log).toContain("#1: Autor ohne Schreibrecht");
   });
 
-  it("zählt nicht und sagt es im Log, wenn das Recht nicht lesbar ist", async () => {
+  it("zählt nicht, sagt es im Log und wird rot, wenn das Recht nicht lesbar ist", async () => {
     const { geschlossen, log } = await release(new Response("Forbidden", { status: 403 }));
     expect(geschlossen).toEqual([]);
     expect(log).toContain("#1: Beschreibung oder Recht des Autors nicht lesbar");
+    expect(process.exitCode).toBe(1);
   });
 });
