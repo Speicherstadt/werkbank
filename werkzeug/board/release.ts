@@ -1,12 +1,23 @@
 import { execFileSync } from "node:child_process";
-import { beschreibungBeimMerge, gibtEsNicht, issueLesen, kommentieren, releasesLesen, schliessen } from "./github.ts";
-import { istFertigeVersion, kommentar, prNummer, type Release, releaseEnde, verweise, vorigeFertigeVersion, zuSchliessen } from "./regel.ts";
+import { beschreibungBeimMerge, gibtEsNicht, hatSchreibrecht, issueLesen, kommentieren, releasesLesen, schliessen } from "./github.ts";
+import {
+  heutigeBeschreibungen,
+  istFertigeVersion,
+  kommentar,
+  prNummer,
+  type Release,
+  releaseEnde,
+  verweise,
+  vorigeFertigeVersion,
+  zuSchliessen,
+} from "./regel.ts";
 
 /*
  * Schließt beim Release einer fertigen Version alle Issues, die seit der vorigen veröffentlichten fertigen Version
  * mit `Umgesetzt #…` gemergt wurden, mit einem Kommentar (wiederverwendbarer Workflow issues-schliessen.yml). Zählt
- * auch, was nur in der Beschreibung des Pull Requests steht (zuSchliessen). Ein Release Candidate schließt nichts.
- * Das Board schiebt geschlossene Karten selbst nach „Erledigt“.
+ * auch, was nur in der Beschreibung des Pull Requests steht (zuSchliessen), nach dem Merge aber nur ein `Refs`, das
+ * ein Autor mit Schreibrecht zu `Umgesetzt` macht. Ein Release Candidate schließt nichts. Das Board schiebt
+ * geschlossene Karten selbst nach „Erledigt“.
  *
  *   bun werkzeug/board/release.ts v0.7.0            schließt (GITHUB_TOKEN mit issues: write)
  *   bun werkzeug/board/release.ts v0.7.0 --probe    zeigt nur, was geschlossen würde (auch vor dem Tag gegen origin/main/HEAD)
@@ -56,20 +67,24 @@ const ende = releaseEnde(tag, tags, probe, refs);
 const commits = git("log", "--format=%B%x00", `${vorher}..${ende}`)
   .split("\0")
   .map((nachricht) => nachricht.trim());
-// Beschreibung der Pull Requests: Nicht jedes `Umgesetzt` steht im Commit (zuSchliessen, dort auch, welche Fassung
-// gilt). Nur ein gemergter zählt: Die Nummer am Ende des Titels kann auch ein Issue oder ein fremder Pull Request sein.
-const heute = new Map<number, string>();
+// Beschreibung der Pull Requests: Nicht jedes `Umgesetzt` steht im Commit (zuSchliessen, dort auch, welche Fassung gilt)
+const lesen = (pr: number) => issueLesen(token, repo, pr);
+const heute = await heutigeBeschreibungen(
+  commits,
+  lesen,
+  (person) => hatSchreibrecht(token, repo, person),
+  (text, fehler) => (fehler === undefined ? console.log(text) : melden(text, fehler)),
+);
 const beimMerge = new Map<number, string>();
 for (const nachricht of commits) {
   const pr = prNummer(nachricht);
   const { refs, umgesetzt } = verweise(nachricht);
-  // Nennt der Commit nur `Umgesetzt`, trägt die Beschreibung nichts mehr bei
-  if (pr === null || (refs.length === 0 && umgesetzt.length > 0)) continue;
+  // Nur wenn der Commit gar kein Issue nennt, sonst gilt oben die heutige Fassung oder die Beschreibung trägt nichts bei
+  if (pr === null || refs.length > 0 || umgesetzt.length > 0) continue;
   try {
-    const gelesen = await issueLesen(token, repo, pr);
-    if (!gelesen.pull_request?.merged_at) continue;
-    if (refs.length === 0) beimMerge.set(pr, await beschreibungBeimMerge(token, repo, pr));
-    else heute.set(pr, gelesen.body ?? "");
+    // Nur ein gemergter Pull Request zählt: Die Nummer am Ende des Titels kann auch ein Issue oder ein fremder sein
+    if (!(await lesen(pr)).pull_request?.merged_at) continue;
+    beimMerge.set(pr, await beschreibungBeimMerge(token, repo, pr));
   } catch (fehler) {
     melden(`#${pr}: Beschreibung nicht lesbar, es zählt nur der Commit`, fehler);
   }

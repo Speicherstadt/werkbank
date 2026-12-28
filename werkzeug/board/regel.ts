@@ -127,7 +127,7 @@ export function prNummer(nachricht: string): number | null {
  *
  * Auch das `Umgesetzt #…` aus den Beschreibungen dieser Pull Requests zählt, in zwei Fällen:
  * - Der Commit nennt das Issue mit `Refs`. Hier gilt die Beschreibung von `heute`: Wer `Refs` erst nach dem Merge zu
- *   `Umgesetzt` macht, ändert den Commit nicht mehr.
+ *   `Umgesetzt` macht, ändert den Commit nicht mehr. Nur bei Autoren mit Schreibrecht (heutigeBeschreibungen).
  * - Der Commit nennt gar kein Issue mit `Refs` oder `Umgesetzt`, die Beschreibung kam beim Squash also nicht hinein.
  *   Hier gilt ihre Fassung `beimMerge`, sonst könnte ihr Autor auch ohne Schreibrecht danach beliebige Issues
  *   schließen lassen.
@@ -152,6 +152,34 @@ export function zuSchliessen(
     }
   }
   return ergebnis;
+}
+
+/**
+ * Heutige Beschreibungen für `zuSchliessen`, nur von gemergten Pull Requests, deren Commit `Refs` nennt und deren Autor
+ * Schreibrecht hat: Der Autor kann seine Beschreibung auch nach dem Merge ändern, ohne dass jemand sie noch prüft.
+ * Die Nummer am Ende des Titels kann auch ein Issue oder ein nie gemergter Pull Request sein, der zählt nicht.
+ * Ist etwas nicht lesbar, zählt nur der Commit; `melden` bekommt dann den Fehler mit.
+ */
+export async function heutigeBeschreibungen(
+  commits: string[],
+  lesen: (pr: number) => Promise<{ body?: string | null; user?: { login: string } | null; pull_request?: { merged_at: string | null } }>,
+  hatSchreibrecht: (person: string) => Promise<boolean>,
+  melden: (text: string, fehler?: unknown) => void = () => {},
+): Promise<Map<number, string>> {
+  const beschreibungen = new Map<number, string>();
+  for (const nachricht of commits) {
+    const pr = prNummer(nachricht);
+    if (pr === null || verweise(nachricht).refs.length === 0) continue;
+    try {
+      const { body, user, pull_request } = await lesen(pr);
+      if (!pull_request?.merged_at) continue;
+      if (user && (await hatSchreibrecht(user.login))) beschreibungen.set(pr, body ?? "");
+      else melden(`#${pr}: Autor ohne Schreibrecht, es zählt nur der Commit`);
+    } catch (fehler) {
+      melden(`#${pr}: Beschreibung oder Recht des Autors nicht lesbar, es zählt nur der Commit`, fehler);
+    }
+  }
+  return beschreibungen;
 }
 
 /** Kommentar beim Schließen; wer noch etwas vermisst, öffnet ein neues Issue */

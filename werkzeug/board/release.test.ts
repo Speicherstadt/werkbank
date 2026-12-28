@@ -50,6 +50,8 @@ function nachgebautesGithub({ offen, prs = {}, releases = [[]] }: Github) {
       const nodes = seite === "last" ? verlauf.slice(-Number(anzahl)) : verlauf.slice(0, Number(anzahl));
       return antwort({ data: { repository: { pullRequest: { body, mergedAt: merged_at, userContentEdits: { nodes } } } } });
     }
+    // Wer hier Pull Requests stellt, darf schreiben; ohne Schreibrecht: schreibrecht.test.ts
+    if (was === "GET /repos/o/r/collaborators/maintainer/permission") return antwort({ permission: "write" });
     const nummer = Number(/^\/repos\/o\/r\/issues\/(\d+)(?:\/comments)?$/.exec(url.pathname)?.[1]);
     if (was === `GET /repos/o/r/issues/${nummer}`) {
       if (nummer === GIBT_ES_NICHT) return new Response("Not Found", { status: 404 });
@@ -57,7 +59,7 @@ function nachgebautesGithub({ offen, prs = {}, releases = [[]] }: Github) {
       if (prs[nummer] === "nicht lesbar") return new Response("Server Error", { status: 502 });
       if (nummer in prs) {
         const { body, merged_at = GEMERGT } = alsPr(prs[nummer]);
-        return antwort({ state: "closed", body, pull_request: { merged_at } });
+        return antwort({ state: "closed", body, user: { login: "maintainer" }, pull_request: { merged_at } });
       }
       return antwort({ state: offen.includes(nummer) ? "open" : "closed", body: "Umgesetzt #99" });
     }
