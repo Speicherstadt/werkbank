@@ -23,28 +23,31 @@ gh api --paginate "repos/<owner>/<repo>/dependabot/alerts?state=open&per_page=10
 
 1. Mit Zugriff auf das Postfach des Maintainers nach Mails von `notifications@github.com` mit `GHSA` im Betreff suchen. Im Spam liegende sieht die Suche oft nicht; den Maintainer bitten, dort nachzusehen und solche Mails als „Kein Spam“ zu markieren.
 2. Sonst den Maintainer um die Liste aus `https://github.com/<owner>/<repo>/security/advisories` bitten.
-3. Im Bericht steht „nicht lesbar“, nie „keine Meldungen“.
+3. Im Bericht steht „nicht lesbar“, nie „keine Meldungen“, dazu der Rat, den Skill auf einem Rechner auszuführen, auf dem `gh` als Admin des Repositorys angemeldet ist: Dort sind Meldungen und private Forks erreichbar.
+
+**Angefangene Fixes** gehören zum Fund: offene Pull Requests samt Entwürfen (`gh pr list --state open --json number,title,isDraft,updatedAt,files`), Branches und private Forks. Ihre Beschreibung nennt die Meldung absichtlich nicht; zuordnen über die betroffenen Dateien und den Diff.
 
 ## 2. Einordnen
 
 Je Meldung am Code von `origin/main` und am letzten Release prüfen, jeden Punkt einer Sammelmeldung einzeln:
 
-- **Stand:** offen, teilweise, behoben (Commit; schon im Release?), Dublette von …, keine Lücke (mit Grund)
+- **Stand:** offen, Fix angefangen (wo, seit wann, was fehlt), teilweise, behoben (Commit; schon im Release?), Dublette von …, keine Lücke (mit Grund)
 - **Wer kann es auslösen:** ohne Anmeldung, mit Konto oder Token, nur der Betreiber selbst
 - **Was passiert:** Schwere nach `sicherheit-pruefen`, Schritt 5, unabhängig von der Einstufung der Meldung
 - **Wo noch:** dasselbe Muster an anderen Stellen und in anderen Projekten der Speicherstadt
 
-Bei vielen Meldungen auf Subagenten verteilen, die nur lesen. Die Liste geht nach Dringlichkeit an den Maintainer: ohne Anmeldung auslösbar zuerst, dann was nur auf `main` und noch in keinem Release liegt, dann der Rest. Eine Meldung, die älter als sieben Tage und unbeantwortet ist, steht mit Alter oben. Hat er nur gefragt, endet der Skill hier.
+Bei vielen Meldungen auf Subagenten verteilen, die nur lesen. Die Liste geht nach Dringlichkeit an den Maintainer: ohne Anmeldung auslösbar zuerst, dann was nur auf `main` und noch in keinem Release liegt, dann der Rest. Eine Meldung, die älter als sieben Tage und unbeantwortet ist, steht mit Alter oben. Hat er nur gefragt, endet der Skill hier; bei einem Auftrag, auch über `prs-abarbeiten`, geht es mit Schritt 3 weiter.
 
 ## 3. Beheben
 
+- **Angefangene Fixes zuerst**, vor allem öffentlich sichtbare, denn sie verraten die Lücke: `main` hereinholen, fehlende Prüfungen nachholen, bis zum Merge bringen. Arbeitet schon jemand daran (Assignee, frische Commits, laufende Session), nicht doppelt anfangen.
 - Je Meldung zuerst der Angriffstest, rot auf `main`, dann der kleinste Fix an der Ursache. Dubletten teilen sich einen Fix.
 - Ort ist der private Fork des Advisories; eine Cloud-Session kann ihn meist nicht erreichen und arbeitet dann lokal, ohne zu pushen. Dort läuft keine CI: Lint, Typen und die ganze Testsuite deshalb lokal.
 - Unabhängige Prüfung vor dem Merge wie immer, der Bericht geht privat an den Maintainer.
 - Steckt die Ursache in einem gemeinsamen Paket, dort beheben und alle Projekte nachziehen, die es nutzen.
 - Fachlich heikle Fixes und Grundsatzfragen legt der Skill mit Empfehlung vor, statt sie zu erzwingen.
 
-Test und Fix bleiben bis zum Release privat (`sicherheit-pruefen`, Schritt 5): Der Maintainer mergt sie erst unmittelbar davor aus dem privaten Fork, das Advisory folgt gleich danach (Schritt 4). Nur auf ausdrückliche Anweisung des Maintainers geht ein Fix vorher als gewöhnlicher Pull Request auf `main`; vorher sagen, dass die Lücke damit bis zum Release für jeden erkennbar ist. Dann: Titel und Beschreibung sagen, was jetzt gilt, nicht wie der Angriff ging, ohne GHSA-Nummer; alle Fixes gesammelt und erst, wenn sie fertig geprüft sind, danach gleich das Release.
+Test und Fix bleiben bis zum Release privat (`sicherheit-pruefen`, Schritt 5): Der Maintainer mergt sie erst unmittelbar davor aus dem privaten Fork, das Advisory folgt gleich danach (Schritt 4). Nur auf ausdrückliche Anweisung des Maintainers geht ein Fix vorher als gewöhnlicher Pull Request auf `main`; vorher sagen, dass die Lücke damit bis zum Release für jeden erkennbar ist. Dann: Titel und Beschreibung sagen, was jetzt gilt, nicht wie der Angriff ging, ohne GHSA-Nummer; alle Fixes gesammelt und erst, wenn sie fertig geprüft sind, danach gleich das Release. Muss die Arbeit vorher anhalten, gehen Pull Request, betroffene Meldungen und offene Schritte privat an den Maintainer.
 
 ## 4. Veröffentlichen
 

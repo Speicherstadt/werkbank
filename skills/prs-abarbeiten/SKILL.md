@@ -9,9 +9,9 @@ Der Skill ordnet und verteilt nur. Die Prüfung eines Pull Requests macht `beitr
 
 ## 1. Lage erfassen
 
-Ruft ein Maintainer auf, zuerst Skill `sicherheitsmeldungen`, Schritt 1 und 2: Private Meldungen stehen nicht unter den Pull Requests. Offene kommen als Zahl mit der dringendsten über die Rangliste, nur an den Maintainer; sind sie nicht lesbar, steht das dort.
+Ruft ein Maintainer auf, zuerst Skill `sicherheitsmeldungen`, Schritt 1 und 2: Private Meldungen stehen nicht unter den Pull Requests. Offene kommen als Zahl mit der dringendsten und dem Stand ihrer Fixes über die Rangliste, nur an den Maintainer; sind sie nicht lesbar, steht dort „nicht lesbar“ mit dem Weg aus Schritt 1 des Skills.
 
-`git fetch origin`, dann alle offenen Pull Requests ohne Entwürfe (`gh pr list`, MCP oder Web-Oberfläche). Für jeden festhalten:
+`git fetch origin`, dann alle offenen Pull Requests ohne Entwürfe (`gh pr list`, MCP oder Web-Oberfläche). Ein Entwurf mit einem angefangenen Fix zu einer Sicherheitsmeldung zählt trotzdem mit, sonst bleibt er liegen. Für jeden festhalten:
 
 - Head-SHA, Autor, Fork und „Allow edits by maintainers“, `mergeable`, Assignees
 - Wer prüft gerade (docs/mitwirken.md des Projekts, „Wer prüft gerade“): Ist der Pull Request jemand anderem als dem Autor und der aufrufenden Person zugewiesen, fasst der Skill ihn nicht an, die Rangliste nennt „prüft @…“, bei über zwei Tagen Ruhe mit Frage.
@@ -27,7 +27,7 @@ Ist auf `main` ein Check rot, kommt das vor allem anderen: Sonst ist er in jedem
 
 Hat das Projekt ein Skript für die Rangliste (Skill `checks` oder AGENTS.md nennen es), schlägt es die Plätze 2 bis 7 vor; Platz 1 setzt der Agent nach dem Lesen, ebenso ob ein roter Check auf `main` genauso rot ist; im Zweifel gilt die Liste hier.
 
-Von oben nach unten, wie einfach der Merge ist:
+Vor allen Plätzen stehen offene Sicherheitsmeldungen und ihre angefangenen Fixes, auch wenn sie groß oder heikel sind. Danach von oben nach unten, wie einfach der Merge ist:
 
 1. **Fertig:** Prüfung durch, Befunde behoben, CI grün, Beschreibung stimmt. Nur noch Nachprüfung der letzten Commits und Merge.
 2. **Klein und neu:** wenige Dateien, keine Migration, nicht heikel, CI grün
@@ -39,7 +39,7 @@ Von oben nach unten, wie einfach der Merge ist:
 
 Gleich einfache Pull Requests nach Alter.
 
-**Migrationen nacheinander** (falls das Projekt Migrationen hat): Pull Requests mit Migration gehen einzeln durch, der fertigere zuerst; Pull Requests ohne Migration dürfen dazwischen. Erst nach dem Merge des vorigen holt der nächste `main` per Merge herein und erzeugt seine Migrationen neu, kurz vor seinem eigenen Merge, nach Prüfung und grüner CI, so wie es docs des Projekts unter „Migrationen“ beschreiben (eigene erzeugte Dateien verwerfen, Metadaten auf den Stand von `main`, nie von Hand, dann neu erzeugen). Die Rangliste nennt die Reihenfolge der Pull Requests mit Migration, der Kommentar aus Schritt 3 jedem Autor seinen Platz.
+**Migrationen nacheinander** (falls das Projekt Migrationen hat): Reihenfolge und Neuerzeugen nach [references/migrationen.md](references/migrationen.md).
 
 Die Rangliste geht als Tabelle an den Maintainer, bevor der Skill fragt oder handelt (roter Check auf `main` darüber), fünf Spalten: Platz, Nummer (Link), worum es geht, was noch fehlt (auch „prüft @…“), Empfehlung. Die **Empfehlung** ist „mergen: ja“ (gern „ja, nach …“) oder „mergen: nein“ mit einem Satz, der die Passung nennt (`beitrag-pruefen`, Schritt 1: Issue, Roadmap, Nutzen gegen Last), etwa „ja – passt zu #12, klein, CI grün“. Vorläufig, aus Beschreibung, Issue und Diff; auf Platz 6 und 7 ohne Diff oder aus unserem letzten Kommentar. Ändert Schritt 3 sie, sagt es der Bericht. Bei „nein“ läuft nichts weiter, bis der Maintainer entschieden hat.
 
@@ -49,12 +49,14 @@ Hat der Maintainer nur gefragt, endet der Skill hier. Sonst geht es nach der Tab
 
 ## 3. Von oben nach unten
 
+**Zuerst die Sicherheitsmeldungen:** Offene behebt ein eigener Agent nach `sicherheitsmeldungen`, Schritt 3, angefangene Fixes vor neuen; die Pull Requests laufen daneben weiter. Eine Meldung nur zu nennen reicht nicht: Der Lauf endet mit einem Fix, einer Frage an den Maintainer oder dem Grund, warum es hier nicht geht.
+
 Platz 7 bekommt keinen Agenten, nur einmal eine freundliche Bitte mit Link auf Skill `beitrag`, Schritt 6. Sie bewertet den Inhalt nicht (`beitrag-pruefen`, „Umgangston“). Sie nennt immer alle nötigen Prüfungen mit Stand, je durch jemand anderen oder einen frischen Agenten und bis zum letzten Commit des Autors; was schon vorliegt oder nicht nötig ist, steht dabei. Je übrigem Pull Request einen frischen Agenten oder Subagenten mit `beitrag-pruefen` in der Rolle des Maintainers. Vorher weist der Skill ihn der Person zu, für die er läuft (`gh pr edit <nr> --add-assignee @me`), und liest die Assignees danach noch einmal; hat sich inzwischen jemand anderes eingetragen, die eigene Zuweisung zurücknehmen und den Pull Request auslassen. Unabhängige Pull Requests laufen parallel. Der Auftrag an den Agenten:
 
 - eigener Worktree und eigene Testumgebung (Skill `checks`), nie die laufende Entwicklungsumgebung der Person
 - nichts posten, pushen oder mergen
 - Fixes in eigenen Commits auf einem lokalen Branch, ein Fehler im Code mit rotem Test (`tdd-review`)
-- **nur Nachträge** (Schritt 1): statt neuer Prüfungen `main` per Merge hereinholen, Konflikte lösen, Migrationen neu erzeugen (Schritt 2) und nur prüfen, was seit dem geprüften Commit dazukam; berührt unsere Konfliktlösung mehr als Lockfiles, Generiertes und Migrationen, prüft sie ein frischer Agent (`tdd-review`, Schritt 0), sonst reicht die CI
+- **nur Nachträge** (Schritt 1): statt neuer Prüfungen `main` per Merge hereinholen, Konflikte lösen, Migrationen neu erzeugen (`references/migrationen.md`) und nur prüfen, was seit dem geprüften Commit dazukam; berührt unsere Konfliktlösung mehr als Lockfiles, Generiertes und Migrationen, prüft sie ein frischer Agent (`tdd-review`, Schritt 0), sonst reicht die CI
 - Bericht mit Befunden, Commits, HEAD und Tree, gelaufenen und übersprungenen Checks und „Red Flag ja/nein“
 
 Mit dem Bericht:
