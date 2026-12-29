@@ -101,7 +101,7 @@ Labels: der Typ (`fehler`, `wunsch`, `frage`, `technik`, `doku`) und `einstieg` 
 
 Bevor ein Pull Request ins [Review](#review) geht, egal von wem, beantwortet jemand, der ihn nicht geschrieben hat, vier Fragen, jede mit Beleg (Stelle im Diff, Satz aus der Quelle, Regel):
 
-1. **Wollen wir das?** Es passt zum Projekt, hat ein Issue (sonst entscheidet der Maintainer zuerst), folgt dem, was dort und in verlinkten Issues zuletzt beschlossen ist (eine Begründung im Pull Request ersetzt keinen Beschluss), und der Nutzen ist größer als die dauerhafte Last jeder Einstellung, Abhängigkeit, Spalte und jedes Sonderfalls; für dauerhafte Last nennt die prüfende Person einen Weg ohne sie.
+1. **Wollen wir das?** Es passt zum Projekt, hat ein Issue (sonst entscheidet der Maintainer zuerst, außer beim Fix einer Sicherheitslücke), folgt dem, was dort und in verlinkten Issues zuletzt beschlossen ist (eine Begründung im Pull Request ersetzt keinen Beschluss), und der Nutzen ist größer als die dauerhafte Last jeder Einstellung, Abhängigkeit, Spalte und jedes Sonderfalls; für dauerhafte Last nennt die prüfende Person einen Weg ohne sie.
 2. **Nach den Quellen gebaut und richtig?** Jedes Detail, das eine Quelle entscheidet (Norm, Format, Referenzimplementierung), steht mit Quelle im Kommentar. Wer prüft, liest die Quelle selbst und rechnet einen typischen und einen Randfall gegen die Tests nach.
 3. **Die einfachste und beste Lösung?** Jeder Teil des Diffs dient einem Akzeptanzkriterium oder ist Aufräumen; keine Abstraktion mit einem Nutzer, keine Einstellung auf Vorrat. Ersetzt ein Umbau einen Weg, fällt der alte weg, außer ein benannter Grund spricht dagegen. Befund ist das nur mit konkret benanntem besseren Weg.
 4. **Nach unseren Regeln?** Diese Seite und die Konventionen des Projekts.
@@ -138,7 +138,7 @@ Für Markdown gibt es keinen roten Test: Ein Befund braucht ein Zitat und den Be
 | --- | --- |
 | Alles nach Review bei grüner CI | per Squash vom Maintainer oder, mit dessen Zustimmung, von einem Collaborator |
 | Fachlich heikel (`heikel` und `heiklePakete` in `.github/werkbank.json`) | erst nach einem „OK“ des Maintainers auf eine kurze Zusammenfassung mit Quelle |
-| Ohne Issue, grundsätzliche Entscheidung, Ablehnen | entscheidet der Maintainer zuerst |
+| Ohne Issue (außer beim Fix einer Sicherheitslücke), grundsätzliche Entscheidung, Ablehnen | entscheidet der Maintainer zuerst |
 | Release | nur nach ausdrücklichem „OK“ des Maintainers (Skill `release`) |
 | Ein Check ist auf dem Pull Request und auf `main` genauso rot (derselbe Job, derselbe Fehler) | trotzdem, wenn der Pull Request die Stelle nicht berührt und nicht fachlich heikel ist; der Merge-Kommentar verlinkt den roten Lauf auf `main` |
 | Reparatur eines roten `main` | direkt auf `main`, vom Maintainer oder auf seine Anweisung: nur was den Check wieder grün macht, kein Test abgeschwächt |
