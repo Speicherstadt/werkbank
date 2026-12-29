@@ -9,9 +9,9 @@ Der Skill ordnet und verteilt nur. Die Prüfung eines Pull Requests macht `beitr
 
 ## 1. Lage erfassen
 
-Ruft ein Maintainer auf, zuerst Skill `sicherheitsmeldungen`, Schritt 1 und 2: Private Meldungen stehen nicht unter den Pull Requests. Offene kommen als Zahl mit der dringendsten und dem Stand ihrer Fixes über die Rangliste, nur an den Maintainer; sind sie nicht lesbar, steht dort „nicht lesbar“ mit dem Weg aus Schritt 1 des Skills.
+Ruft ein Maintainer auf, zuerst Skill `sicherheitsmeldungen`, Schritt 1 und 2: Private Meldungen stehen nicht unter den Pull Requests. Offene kommen als Zahl mit der dringendsten und dem Stand ihrer Fixes über die Rangliste, nur an den Maintainer; sind sie nicht lesbar, steht das dort.
 
-`git fetch origin`, dann alle offenen Pull Requests ohne Entwürfe (`gh pr list`, MCP oder Web-Oberfläche). Ein Entwurf mit einem angefangenen Fix zu einer Sicherheitsmeldung zählt trotzdem mit, sonst bleibt er liegen. Für jeden festhalten:
+`git fetch origin`, dann alle offenen Pull Requests ohne Entwürfe (`gh pr list`, MCP oder Web-Oberfläche). Entwürfe mit angefangenem Sicherheitsfix übernimmt der Agent für die Meldungen (Schritt 3). Für jeden festhalten:
 
 - Head-SHA, Autor, Fork und „Allow edits by maintainers“, `mergeable`, Assignees
 - Wer prüft gerade (docs/mitwirken.md des Projekts, „Wer prüft gerade“): Ist der Pull Request jemand anderem als dem Autor und der aufrufenden Person zugewiesen, fasst der Skill ihn nicht an, die Rangliste nennt „prüft @…“, bei über zwei Tagen Ruhe mit Frage.
@@ -27,7 +27,7 @@ Ist auf `main` ein Check rot, kommt das vor allem anderen: Sonst ist er in jedem
 
 Hat das Projekt ein Skript für die Rangliste (Skill `checks` oder AGENTS.md nennen es), schlägt es die Plätze 2 bis 7 vor; Platz 1 setzt der Agent nach dem Lesen, ebenso ob ein roter Check auf `main` genauso rot ist; im Zweifel gilt die Liste hier.
 
-Vor allen Plätzen stehen offene Sicherheitsmeldungen und ihre angefangenen Fixes, auch wenn sie groß oder heikel sind. Danach von oben nach unten, wie einfach der Merge ist:
+Beim Maintainer stehen offene Sicherheitsmeldungen und ihre Fixes nach einem roten `main` ganz oben. Dann, wie einfach der Merge ist:
 
 1. **Fertig:** Prüfung durch, Befunde behoben, CI grün, Beschreibung stimmt. Nur noch Nachprüfung der letzten Commits und Merge.
 2. **Klein und neu:** wenige Dateien, keine Migration, nicht heikel, CI grün
@@ -49,7 +49,7 @@ Hat der Maintainer nur gefragt, endet der Skill hier. Sonst geht es nach der Tab
 
 ## 3. Von oben nach unten
 
-**Zuerst die Sicherheitsmeldungen:** Offene behebt ein eigener Agent nach `sicherheitsmeldungen`, Schritt 3, angefangene Fixes vor neuen; die Pull Requests laufen daneben weiter. Eine Meldung nur zu nennen reicht nicht: Der Lauf endet mit einem Fix, einer Frage an den Maintainer oder dem Grund, warum es hier nicht geht.
+**Zuerst die Sicherheitsmeldungen** (nur für einen Maintainer): Ein eigener Agent behebt sie nach `sicherheitsmeldungen`, Schritt 3, in den Grenzen der Liste unten; die Pull Requests laufen daneben. Je Meldung endet der Lauf mit Fix, Frage an den Maintainer oder Grund, warum es hier nicht geht.
 
 Platz 7 bekommt keinen Agenten, nur einmal eine freundliche Bitte mit Link auf Skill `beitrag`, Schritt 6. Sie bewertet den Inhalt nicht (`beitrag-pruefen`, „Umgangston“). Sie nennt immer alle nötigen Prüfungen mit Stand, je durch jemand anderen oder einen frischen Agenten und bis zum letzten Commit des Autors; was schon vorliegt oder nicht nötig ist, steht dabei. Je übrigem Pull Request einen frischen Agenten oder Subagenten mit `beitrag-pruefen` in der Rolle des Maintainers. Vorher weist der Skill ihn der Person zu, für die er läuft (`gh pr edit <nr> --add-assignee @me`), und liest die Assignees danach noch einmal; hat sich inzwischen jemand anderes eingetragen, die eigene Zuweisung zurücknehmen und den Pull Request auslassen. Unabhängige Pull Requests laufen parallel. Der Auftrag an den Agenten:
 
@@ -78,4 +78,4 @@ Nach `beitrag-pruefen`, Schritt 7: nur bei grüner CI auf dem Head, heikel erst 
 
 ## 5. Wieder von vorn
 
-Nach jedem Merge kann sich die Rangliste ändern: Konflikte, Migrationsnummern, eine grüne CI auf `main`. Wieder bei 1 anfangen. Auf CI oder Hilfssessions wartet der Skill mit einem Monitor oder einer Abfrage in Abständen, nicht mit blindem `sleep`. Sind nur noch wartende Pull Requests übrig, meldet er die Liste und hört auf; für regelmäßiges Nachsehen kann der Maintainer einen wiederkehrenden Lauf einrichten.
+Nach jedem Merge kann sich die Rangliste ändern: Konflikte, Migrationsnummern, eine grüne CI auf `main`. Wieder bei 1 anfangen. Auf CI oder Hilfssessions wartet der Skill mit einem Monitor oder einer Abfrage in Abständen, nicht mit blindem `sleep`. Sind nur noch wartende Pull Requests und Meldungen übrig, meldet er die Liste und hört auf; für regelmäßiges Nachsehen kann der Maintainer einen wiederkehrenden Lauf einrichten.
