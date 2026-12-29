@@ -11,7 +11,7 @@ Der Skill ordnet und verteilt nur. Die Prüfung eines Pull Requests macht `beitr
 
 Ruft ein Maintainer auf, zuerst Skill `sicherheitsmeldungen`, Schritt 1 und 2: Private Meldungen stehen nicht unter den Pull Requests. Offene kommen als Zahl mit der dringendsten und dem Stand ihrer Fixes über die Rangliste, nur an den Maintainer; sind sie nicht lesbar, steht das dort.
 
-`git fetch origin`, dann alle offenen Pull Requests ohne Entwürfe (`gh pr list`, MCP oder Web-Oberfläche). Entwürfe mit angefangenem Sicherheitsfix übernimmt der Agent für die Meldungen (Schritt 3). Für jeden festhalten:
+`git fetch origin`, dann alle offenen Pull Requests ohne Entwürfe (`gh pr list`, MCP oder Web-Oberfläche). Pull Requests mit angefangenem Sicherheitsfix, auch Entwürfe, übernimmt nur der Agent für die Meldungen (Schritt 3). Für jeden festhalten:
 
 - Head-SHA, Autor, Fork und „Allow edits by maintainers“, `mergeable`, Assignees
 - Wer prüft gerade (docs/mitwirken.md des Projekts, „Wer prüft gerade“): Ist der Pull Request jemand anderem als dem Autor und der aufrufenden Person zugewiesen, fasst der Skill ihn nicht an, die Rangliste nennt „prüft @…“, bei über zwei Tagen Ruhe mit Frage.
@@ -62,7 +62,7 @@ Platz 7 bekommt keinen Agenten, nur einmal eine freundliche Bitte mit Link auf S
 Mit dem Bericht:
 
 - **Red Flag:** Ist fachlich etwas falsch, ein Schutzmechanismus aufgeweicht, eine Migration falsch oder eine Grundsatzfrage offen, anhalten und den Maintainer mit Empfehlung fragen.
-- **Fixes von uns:** Vor dem Push den Head des Pull Requests erneut lesen, weil Autoren während der Prüfung force-pushen. Dann pushen, aus einem Fork nach `fork-pushen`, danach den Tree des neuen Heads mit dem Tree des lokalen Branches vergleichen.
+- **Fixes von uns** (Sicherheitsfixes nur nach `sicherheitsmeldungen`, Schritt 3): Vor dem Push den Head des Pull Requests erneut lesen, weil Autoren während der Prüfung force-pushen. Dann pushen, aus einem Fork nach `fork-pushen`, danach den Tree des neuen Heads mit dem Tree des lokalen Branches vergleichen.
 - **Autor muss liefern:** nur die Befunde mit der Frist posten, vor dem Merge nötig und Vorschläge getrennt, dann die eigene Zuweisung aufheben (`gh pr edit <nr> --remove-assignee @me`); ebenso, wenn der Skill den Pull Request abgibt
 - **Fertig:** siehe 4
 

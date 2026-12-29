@@ -25,7 +25,7 @@ gh api --paginate "repos/<owner>/<repo>/dependabot/alerts?state=open&per_page=10
 2. Sonst den Maintainer um die Liste aus `https://github.com/<owner>/<repo>/security/advisories` bitten.
 3. Im Bericht steht „nicht lesbar“, nie „keine Meldungen“, dazu der Rat, den Skill auf einem Rechner auszuführen, auf dem `gh` als Admin des Repositorys angemeldet ist: Dort sind Meldungen und private Forks erreichbar.
 
-**Angefangene Fixes** gehören zum Fund: offene Pull Requests samt Entwürfen, Branches und private Forks. Ihre Beschreibung nennt die Meldung absichtlich nicht; zuordnen über die betroffenen Dateien (`…/pulls/<nr>/files`) und den Diff.
+**Angefangene Fixes** gehören zum Fund: offene Pull Requests samt Entwürfen, Branches und private Forks; ob schon ein Patch bei ihm liegt, den Maintainer fragen. Ihre Beschreibung nennt die Meldung absichtlich nicht; zuordnen über die betroffenen Dateien (`…/pulls/<nr>/files`) und den Diff.
 
 ```sh
 gh api --paginate "repos/<owner>/<repo>/pulls?state=open&per_page=100" --jq '.[] | [.number, .draft, .updated_at, .title] | @tsv'
@@ -48,9 +48,9 @@ Bei vielen Meldungen auf Subagenten verteilen, die nur lesen. Die Liste geht nac
 
 - **Reihenfolge:** nach Dringlichkeit, bei gleicher angefangene Fixes vor neuen: `main` hereinholen, fehlende Prüfungen nachholen, fertig machen.
 - **Nicht doppelt anfangen:** Ist ein Pull Request jemand anderem als dem Autor und der aufrufenden Person zugewiesen oder arbeitet noch eine Session daran, auslassen; ruht er über zwei Tage, den Maintainer fragen.
-- **Liegt ein Fix schon öffentlich** (Pull Request oder Branch), verrät er die Lücke. Den Maintainer einmal mit Empfehlung fragen: öffentlich fertig machen, mergen und gleich das Release, oder in den privaten Fork umziehen. Bis zur Antwort lokal weiterarbeiten, nichts pushen. Hat er den öffentlichen Weg schon angewiesen, gilt das. Angriffstest, Befunde und Prüfbericht nie in den Pull Request, dort steht nur „geprüft, Bericht liegt beim Maintainer“. Ein Entwurf braucht seine Freigabe für „Ready for review“ (`tdd-review`, Schritt 5).
+- **Liegt ein Fix schon öffentlich** (Pull Request oder Branch), verrät er die Lücke. Den Maintainer einmal mit Empfehlung fragen: öffentlich fertig machen, mergen und gleich das Release, oder in den privaten Fork umziehen. Bis zur Antwort lokal weiterarbeiten, nichts pushen. Hat er den öffentlichen Weg schon angewiesen, gilt das. Befunde und Prüfbericht nie in den Pull Request, dort steht nur „geprüft, Bericht liegt beim Maintainer“. Der Angriffstest geht bis zum Release privat an den Maintainer und kommt danach als eigener Pull Request. Ein Entwurf braucht seine Freigabe für „Ready for review“ (`tdd-review`, Schritt 5).
 - Je Meldung zuerst der Angriffstest, rot auf `main`, dann der kleinste Fix an der Ursache. Dubletten teilen sich einen Fix.
-- Ort ist der private Fork des Advisories; eine Cloud-Session kann ihn meist nicht erreichen und arbeitet dann lokal, ohne zu pushen. Dort läuft keine CI: Lint, Typen und die ganze Testsuite deshalb lokal. Was nicht gepusht ist, geht am Ende als Patch-Datei (`git format-patch origin/main --stdout`) privat an den Maintainer, mit den Schritten zum Einspielen im privaten Fork; sonst ist es mit der Session weg.
+- Ort ist der private Fork des Advisories; eine Cloud-Session kann ihn meist nicht erreichen und arbeitet dann lokal, ohne zu pushen. Dort läuft keine CI: Lint, Typen und die ganze Testsuite deshalb lokal. Was nicht gepusht ist, geht am Ende als Patch-Datei (`git diff --binary origin/main...HEAD`) privat an den Maintainer, mit den Schritten zum Einspielen im privaten Fork; sonst ist es mit der Session weg.
 - Unabhängige Prüfung vor dem Merge wie immer, der Bericht geht privat an den Maintainer.
 - Steckt die Ursache in einem gemeinsamen Paket, dort beheben und alle Projekte nachziehen, die es nutzen.
 - Fachlich heikle Fixes und Grundsatzfragen legt der Skill mit Empfehlung vor, statt sie zu erzwingen.
